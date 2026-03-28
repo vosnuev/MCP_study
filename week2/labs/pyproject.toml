@@ -1,0 +1,14 @@
+[project]
+name = "week2-labs"
+version = "0.1.0"
+description = "Week 2 Jupyter labs for tool calling, memory, MCP, and tokenizer exercises"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "ipykernel>=7.2.0",
+    "jupyterlab>=4.5.6",
+    "mcp>=1.26.0",
+    "openai>=2.30.0",
+    "python-dotenv>=1.2.2",
+    "tiktoken>=0.12.0",
+]
