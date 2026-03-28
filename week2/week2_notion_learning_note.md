@@ -61,23 +61,23 @@
 
 ```mermaid
 flowchart TD
-    A[1. 왜 이 구조를 배우는가] --> B[2. LLM mental model]
-    B --> C[3. Tool use가 왜 필요한가]
-    C --> D[4. 모델과 실행 주체 분리]
-    D --> E[5. Context / Memory]
-    E --> F[6. Tool이 많아질 때 생기는 문제]
-    F --> G[7. Tool search / namespace / sub-agent 아이디어]
-    G --> H[8. 용어 정리: Tool / Skill / MCP]
-    H --> I[9. Actor map]
-    I --> J[10. Config / Registry]
-    J --> K[11. Tool schema / contract]
-    K --> L[12. Model output / parsing / tokenizer / Harmony]
-    L --> M[13. Execution lifecycle]
-    M --> N[14. MCP low-level picture]
-    N --> O[15. Skill as middle layer]
-    O --> P[16. Security / Trust boundary / Permission]
-    P --> Q[17. 데모 정리]
-    Q --> R[18. 과제 및 참고 자료]
+    A["왜 이 구조를 배우는가"] --> B["LLM mental model"]
+    B --> C["Tool use가 왜 필요한가"]
+    C --> D["모델과 실행 주체 분리"]
+    D --> E["Context / Memory"]
+    E --> F["Tool이 많아질 때 생기는 문제"]
+    F --> G["Tool search / namespace / sub-agent 아이디어"]
+    G --> H["용어 정리: Tool / Skill / MCP"]
+    H --> I["Actor map"]
+    I --> J["Config / Registry"]
+    J --> K["Tool schema / contract"]
+    K --> L["Model output / parsing / tokenizer / Harmony"]
+    L --> M["Execution lifecycle"]
+    M --> N["MCP low-level picture"]
+    N --> O["Skill as middle layer"]
+    O --> P["Security / Trust boundary / Permission"]
+    P --> Q["데모 정리"]
+    Q --> R["과제 및 참고 자료"]
 ```
 
 ---
@@ -318,6 +318,133 @@ sequenceDiagram
 | Generation 2 | SDK / framework-managed loop | framework runtime | loop, state, checkpoint, hook, middleware가 추상화되며 agent처럼 보이기 시작함 |
 | Generation 3 | provider-executed server tools | provider runtime | 실행 경계 일부가 provider 쪽으로 이동하지만 모델이 직접 실행하는 것은 아님 |
 | Generation 4 | tool search + deferred loading | retrieval layer + runtime | 많은 도구를 한 번에 context에 넣지 않고, 필요한 도구만 검색해 불러옴 |
+
+아래 시퀀스 다이어그램은 각 세대에서 **누가 실행하고**, **결과가 어디로 돌아오며**, **tool catalog를 어디까지 context에 올리는지**를 직접 보여줍니다.
+
+#### Generation 0. raw LLM + external executor
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as App
+    participant M as LLM API/Model
+    participant T as External Tool
+
+    U->>A: "서울 날씨 어때?"
+    A->>M: "tool이 필요하면 JSON으로 출력해"
+    M-->>A: {"tool":"get_weather","args":{"city":"Seoul"}}
+    A->>T: get_weather("Seoul") 실행
+    T-->>A: "12C and cloudy"
+    A->>M: 원래 요청 + model JSON + tool result
+    M-->>A: 최종 자연어 답변
+    A-->>U: 응답
+```
+
+#### Generation 1. native client tool calling
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as Client app
+    participant A as Provider API
+    participant M as Model
+    participant T as External tool
+
+    U->>C: 작업 요청
+    C->>A: messages + tools + history
+    A->>M: tool schema + messages
+    M-->>A: assistant tool_use(id,name,input)
+    A-->>C: tool_use block
+    C->>T: 모델 바깥에서 tool 실행
+    T-->>C: Tool result
+    C->>A: user tool_result(tool_use_id, content)
+    A->>M: prior history + tool_result
+    M-->>A: 최종 답변 또는 추가 tool_use
+    A-->>C: Response
+    C-->>U: Answer
+```
+
+#### Generation 2. SDK / framework-managed agent loop
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant APP as App
+    participant F as SDK/Framework runtime
+    participant A as Provider API
+    participant M as Model
+    participant T as Tool backend
+
+    U->>APP: 작업 요청
+    APP->>F: agent run 시작 또는 재개
+    F->>A: current state/messages/tools 전달
+    A->>M: Model call
+    M-->>A: tool_use 또는 text
+    A-->>F: Assistant response
+    alt tool requested
+        F->>F: middleware / permission / hook checks
+        F->>T: Tool 실행
+        T-->>F: Result
+        F->>F: tool result를 state에 추가
+        F->>A: 업데이트된 state 전달
+        A->>M: Next turn
+        M-->>A: 추가 tool_use 또는 final text
+        A-->>F: Response
+    end
+    F-->>APP: Final result
+    APP-->>U: Answer
+```
+
+#### Generation 3. provider-executed server tools
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as Client app
+    participant A as Provider API/runtime
+    participant M as Model
+    participant S as Server tool executor
+
+    U->>C: 작업 요청
+    C->>A: messages + server tool enabled
+    A->>M: Prompt + tool access
+    M-->>A: server_tool_use
+    A->>S: tool을 provider 내부에서 실행
+    S-->>A: Result
+    A->>M: 같은 turn 안에서 결과 이어 붙이기
+    M-->>A: 최종 답변 또는 추가 server tool use
+    A-->>C: Assistant response
+    C-->>U: Answer
+```
+
+#### Generation 4. tool search + deferred loading
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as Client app
+    participant A as Provider API/runtime
+    participant M as Model
+    participant I as Tool-search index
+    participant T as External tool
+
+    U->>C: 작업 요청
+    C->>A: messages + tool_search + full catalog
+    A->>M: 초기 context에는 tool_search + non-deferred tools만 제공
+    M-->>A: server_tool_use(tool_search query)
+    A->>I: tool metadata 검색
+    I-->>A: matching tools
+    A->>M: tool_reference-expanded definitions 주입
+    M-->>A: tool_use(discovered tool)
+    A-->>C: tool_use block
+    C->>T: discovered client tool 실행
+    T-->>C: Tool result
+    C->>A: tool_result
+    A->>M: 결과 반영 후 계속 진행
+    M-->>A: Final answer
+    A-->>C: Response
+    C-->>U: Answer
+```
 
 ### 8-5. client-side tool과 provider/server-side tool은 다르다
 
