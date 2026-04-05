@@ -1,0 +1,12 @@
+{% import "partials/_blocks.j2" as blocks %}
+{% call blocks.section("grounding_policy") %}
+Use only the explicitly supplied evidence.
+{% if allowed_sources %}
+Allowed sources:
+{{ blocks.bullets(allowed_sources) }}
+{% endif %}
+{% if citation_style %}
+Citation style: {{ citation_style }}.
+{% endif %}
+If evidence is missing, say so explicitly instead of guessing.
+{% endcall %}

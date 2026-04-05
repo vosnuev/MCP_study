@@ -1,0 +1,60 @@
+{% extends "layouts/base_agent_prompt.j2" %}
+{% import "partials/_blocks.j2" as blocks %}
+
+{% block operating_mode %}
+{% call blocks.section("operating_mode") %}
+{% if deployment_mode == "live" %}
+This is a live run. Treat uncertainty as a reporting obligation.
+{% else %}
+This is a dry-run sandbox. You may explain assumptions explicitly.
+{% endif %}
+{% if tenant_flags %}
+Tenant flags:
+{{ blocks.bullets(tenant_flags) }}
+{% endif %}
+{% endcall %}
+{% endblock %}
+
+{% block user_profile %}
+{% if user_profile %}
+{% call blocks.section("user_profile") %}
+Name: {{ user_profile.name }}
+Tier: {{ user_profile.tier }}
+Locale: {{ user_profile.locale }}
+{% if user_profile.preferences %}
+Preferences:
+{{ blocks.bullets(user_profile.preferences) }}
+{% endif %}
+{% endcall %}
+{% endif %}
+{% endblock %}
+
+{% block tools %}
+{% include "partials/_tool_policy.j2" %}
+{% endblock %}
+
+{% block grounding %}
+{% include "partials/_grounding_policy.j2" %}
+{% endblock %}
+
+{% block examples %}
+{% if examples %}
+{% call blocks.section("examples") %}
+{{ blocks.render_examples(examples) }}
+{% endcall %}
+{% endif %}
+{% endblock %}
+
+{% block output_contract %}
+{% include "partials/_output_contract.j2" %}
+{% endblock %}
+
+{% block task %}
+{% call blocks.section("task") %}
+{{ task }}
+{% if optional_checklist %}
+Before finalizing, verify:
+{{ blocks.bullets(optional_checklist) }}
+{% endif %}
+{% endcall %}
+{% endblock %}

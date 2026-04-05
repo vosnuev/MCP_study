@@ -1,0 +1,25 @@
+{% macro section(name) -%}
+<{{ name }}>
+{{ caller() | trim }}
+</{{ name }}>
+{% endmacro %}
+
+{% macro bullets(items) -%}
+{% for item in items %}
+- {{ item }}
+{% endfor %}
+{% endmacro %}
+
+{% macro render_examples(examples) -%}
+{% for example in examples %}
+### Example {{ loop.index }}
+Input:
+{{ example.input }}
+
+Output:
+{{ example.output }}
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+{% endmacro %}

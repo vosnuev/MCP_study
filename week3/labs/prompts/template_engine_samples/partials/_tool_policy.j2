@@ -1,0 +1,15 @@
+{% import "partials/_blocks.j2" as blocks %}
+{% set ns = namespace(enabled_count=0) %}
+{% call blocks.section("tool_policy") %}
+Decide whether a tool is necessary before answering.
+{% for tool in tools if tool.enabled %}
+{% set ns.enabled_count = ns.enabled_count + 1 %}
+- {{ tool.name }}: {{ tool.purpose }}
+  Required args: {{ tool.required_args | join(", ") if tool.required_args else "none" }}
+{% endfor %}
+
+Enabled tool count: {{ ns.enabled_count }}
+{% if ns.enabled_count == 0 %}
+No tools are enabled for this run. Solve using the provided context only.
+{% endif %}
+{% endcall %}

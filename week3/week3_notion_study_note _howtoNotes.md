@@ -464,11 +464,45 @@ prior vid : what is reinforcement learning : https://www.youtube.com/watch?v=cno
 
 
 ## Chapter 3. Prompt templating
-- txt / md 파일
-- inline hardcoded string
-- Jinja2 template
-- 왜 템플릿 엔진을 쓰는가
-- 반복, 조건문, 예시 loop, output_format switch 같은 것이 왜 중요한가
+### 먼저 motivation을 분명히 하기
+- prompt templating의 핵심 동기는 "멋있어 보여서"가 아니라 **DRY + 재사용성 + runtime variability**다.
+- 정적인 한두 개 prompt라면 `txt` / `md` 파일이나 inline string으로도 충분하다.
+- 하지만 사용자별 설정, tool on/off, retrieval 결과, few-shot examples, output format switch가 붙기 시작하면 **문자열 이어붙이기만으로 유지보수하기 어려워진다**. ([Jinja intro](https://jinja.palletsprojects.com/en/stable/intro/), [Jinja template designer docs](https://jinja.palletsprojects.com/en/stable/templates/))
+- 즉 prompt templating은 "프롬프트도 소프트웨어 자산처럼 재사용하고 조립하자"는 발상이다.
+
+### 3-1. 템플릿 엔진이 필요한 순간
+- 같은 지시문을 여러 agent / workflow에서 반복할 때
+- 사용자 프로필이나 tenant 설정에 따라 일부 섹션만 켜고 끌 때
+- examples를 리스트로 돌려 넣어야 할 때
+- `markdown / json / xml`처럼 output contract를 스위치해야 할 때
+- 공통 section, partial, macro를 묶어서 prompt 자산을 버전 관리해야 할 때
+
+### 3-2. 템플릿 엔진이 보통 제공하는 기능
+- 변수 치환: `{{ variable }}`
+- 조건문 / 분기: `{% if ... %}`
+- 반복문: `{% for ... %}`
+- include / import / partial
+- macro / inheritance
+- custom filter / test
+- whitespace control
+- undefined variable 정책
+- 일부 엔진에서는 sandbox 또는 logic-less 제약
+
+### 3-3. Jinja2만 있는 것이 아니다
+- **Jinja2**: Python 쪽에서 가장 익숙한 범용 텍스트 템플릿 엔진. include, inheritance, macro, custom filter, `StrictUndefined`, sandbox까지 문서화돼 있다. ([Jinja intro](https://jinja.palletsprojects.com/en/stable/intro/), [Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/), [Jinja StrictUndefined](https://jinja.palletsprojects.com/en/stable/api/#jinja2.StrictUndefined), [Jinja sandbox](https://jinja.palletsprojects.com/en/stable/sandbox/))
+- **Mako**: Python에 더 가까운 표현력과 inheritance/defs를 제공한다. 강력하지만 그만큼 템플릿 안으로 로직이 새어 들어가기 쉽다. ([Mako docs](https://www.makotemplates.org/))
+- **Liquid**: Shopify가 만든 템플릿 언어 계열로, end-user가 편집하는 템플릿이나 안전한 제한 문법이 필요할 때 자주 거론된다. ([Shopify Liquid docs](https://shopify.dev/docs/api/liquid))
+- **Mustache / Handlebars**: logic-less 혹은 helper 중심 템플릿 계열이다. 복잡한 Python 로직보다 render-only 계약을 강조할 때 좋다. ([Mustache manual](https://mustache.github.io/), [Handlebars guide](https://handlebarsjs.com/guide/))
+- **Nunjucks**: JavaScript 쪽의 Jinja-like 엔진이다. 다만 공식 문서가 sandbox 부재를 경고하므로 user-authored template에는 주의가 필요하다. ([Nunjucks templating](https://mozilla.github.io/nunjucks/templating))
+
+### 3-4. 이 장에서 가져가야 할 실무 원칙
+- 데이터 shaping은 코드에서 하고, 텍스트 조립만 템플릿에 맡긴다.
+- 누락된 변수를 조용히 삼키지 않도록 `StrictUndefined` 같은 실패-빠른 정책을 쓴다. ([Jinja StrictUndefined](https://jinja.palletsprojects.com/en/stable/api/#jinja2.StrictUndefined))
+- 반복되는 section은 partial / macro / base template로 뽑는다.
+- 템플릿 엔진이 있어도 eval, harness, caching 설계는 별개로 필요하다.
+- user-authored template까지 허용하는 제품이라면 범용 엔진보다 Liquid나 logic-less 계열처럼 제한된 surface를 먼저 검토하는 편이 안전하다.
+- 실습은 `week3/labs/notebooks/02_prompt_templating_with_jinja2.ipynb`와 `week3/labs/prompts/template_engine_samples/`를 같이 본다.
+- 템플릿 자산화 감각을 영상으로 한 번 더 보고 싶다면 추가 영상 레퍼런스도 같이 본다. (https://www.youtube.com/watch?v=OraYXEr0Irg)
 
 ## Chapter 4. Prompt caching
 - static prefix vs dynamic suffix
@@ -562,79 +596,160 @@ prior vid : what is reinforcement learning : https://www.youtube.com/watch?v=cno
 
 ---
 
-# 5. Jinja2 같은 템플릿 엔진은 왜 필요한가
+# 5. Prompt templating: 재사용성과 runtime variability를 같이 다루기
 
-## 5-1. txt / md 파일의 장점
-- 정적인 system prompt 저장에 좋음
-- 읽기 쉽고 Git diff가 깔끔함
-- 노션/문서와 연결하기 쉬움
+## 5-1. 왜 하드코딩만으로는 금방 한계가 오는가
+소프트웨어 개발에서 함수나 라이브러리를 만드는 이유는 결국 **같은 일을 또 치지 않기 위해서**입니다.  
+프롬프트도 크게 다르지 않습니다.
 
-## 5-2. inline hardcoded string의 장점
-- 가장 빠르게 데모 가능
-- one-off 실험에 적합
+- 같은 system rule을 여러 agent에서 반복해서 쓰고 싶다.
+- 사용자별 profile, tenant 설정, language preference가 다르다.
+- tool schema는 같지만 어떤 tool block은 특정 상황에서만 넣고 싶다.
+- examples는 데이터셋 크기에 따라 여러 개를 loop로 넣고 싶다.
+- 출력 형식은 `markdown`, `json`, `xml` 사이를 왔다 갔다 한다.
 
-## 5-3. 하지만 한계도 있음
-- 변수 치환이 많아지면 지저분해짐
-- 조건 분기 넣기 어려움
-- few-shot examples 반복 삽입이 불편함
-- prompt를 재사용/버전관리/실험하기 어려움
+이 상태에서 모든 prompt를 inline string이나 복붙으로 유지하면:
+- 중복이 커지고
+- 변경 지점이 흩어지고
+- 조건 분기와 예시 반복이 지저분해지고
+- 실험 버전 관리가 어려워집니다.
 
-## 5-4. Jinja2를 쓰는 이유
-Jinja2는 텍스트 템플릿 엔진입니다.  
-변수, 조건문, 반복문을 써서 프롬프트를 렌더링할 수 있습니다.
+그래서 prompt templating은 "좋은 문장을 쓰는 법"보다 한 단계 아래에서,  
+**prompt를 조립 가능한 자산으로 만드는 방법**으로 봐야 합니다. ([Jinja intro](https://jinja.palletsprojects.com/en/stable/intro/), [Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/))
 
-예:
-- examples가 있으면 examples block 삽입
-- context가 비어 있으면 context block 생략
-- output_format이 json이면 JSON contract 출력
-- constraints를 list로 받아서 자동 렌더링
+## 5-2. 템플릿 엔진 없이도 가능한 것과, 곧 불편해지는 것
+가장 단순한 방법은 아래 세 가지입니다.
 
-즉 Jinja2는 프롬프트를 “문장”이 아니라 **소프트웨어 자산**으로 관리하게 해줍니다.
+1. inline hardcoded string
+2. `txt` / `md` 파일을 읽어서 그대로 쓰기
+3. 파이썬 문자열 포매팅이나 f-string으로 부분 치환하기
 
-## 5-5. 아주 간단한 예시
-```python
-from jinja2 import Template
+이 방식은 빠르게 데모를 만들 때는 충분히 좋습니다.
 
-template = Template("""
-<system>
-You are a careful analyst.
-Return output in {{ output_format }}.
-{% if constraints %}
-Constraints:
-{% for c in constraints %}
-- {{ c }}
-{% endfor %}
-{% endif %}
-</system>
+- `txt` / `md` 파일은 읽기 쉽고 Git diff가 깔끔합니다.
+- inline string은 실험이 가장 빠릅니다.
+- 간단한 변수 하나둘 정도는 f-string으로도 충분합니다.
 
-{% if examples %}
-<examples>
-{% for ex in examples %}
-Input: {{ ex.input }}
-Output: {{ ex.output }}
-{% endfor %}
-</examples>
-{% endif %}
+하지만 아래가 붙는 순간 템플릿 엔진의 필요성이 커집니다.
 
-<context>
-{{ context }}
-</context>
+- `if user_tier == "enterprise"`처럼 section on/off가 생길 때
+- examples를 리스트로 받아 반복 렌더링해야 할 때
+- 같은 contract block을 여러 prompt에서 공유해야 할 때
+- partial / include / macro가 필요할 때
+- 공통 base template와 agent별 override가 필요할 때
 
-<task>
-{{ user_query }}
-</task>
-""")
+즉 템플릿 엔진은 "문자열을 더 화려하게 만들기 위한 도구"가 아니라,  
+**prompt를 구조적으로 재사용하기 위한 최소 자동화 계층**에 가깝습니다.
 
-prompt = template.render(
-    output_format="markdown",
-    constraints=["Do not hallucinate", "Cite uncertainty clearly"],
-    examples=[
-        {"input": "회의록 요약", "output": "핵심 요약 + action items"}
-    ],
-    context="이번 회의는 기능 스코프 확정 논의였다.",
-    user_query="회의 내용을 5줄로 요약해줘"
-)
-```
+## 5-3. 템플릿 엔진이 실제로 제공하는 기능
+Jinja2 같은 범용 텍스트 템플릿 엔진은 보통 아래 기능을 제공합니다. ([Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/))
+
+- 변수 치환: `{{ variable }}`
+- 조건문: `{% if %}`
+- 반복문: `{% for %}`
+- include / import
+- macro
+- inheritance
+- custom filter / test
+- whitespace control
+- undefined variable 정책
+
+프롬프트 엔지니어링 관점에서 특히 중요한 것은 아래 세 가지입니다.
+
+1. **조건문**
+   context가 없으면 관련 section을 아예 빼고, output format이 `json`이면 contract를 JSON 전용으로 바꾸는 식의 분기가 가능해집니다.
+
+2. **반복문**
+   few-shot examples, tool list, constraints, allowed sources를 데이터 구조에서 바로 렌더링할 수 있습니다.
+
+3. **partial / macro / inheritance**
+   "공통 grounding rule", "공통 output contract", "공통 refusal policy"를 여러 prompt에서 재사용할 수 있습니다.
+
+결국 이 기능들은 prompt를 "한 덩어리 글"에서  
+**조립 가능한 component 집합**으로 바꾸는 데 쓰입니다.
+
+## 5-4. Jinja2를 Week 3에서 기준 예시로 쓰는 이유
+Jinja2는 Python 생태계에서 가장 익숙한 텍스트 템플릿 엔진 중 하나고,  
+prompt 실습에 필요한 기능이 거의 다 들어 있습니다.
+
+- 텍스트 파일 기반으로 관리하기 쉽다. ([Jinja intro](https://jinja.palletsprojects.com/en/stable/intro/))
+- 변수 / 조건 / 반복 / include / import / macro / inheritance가 잘 문서화돼 있다. ([Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/))
+- 누락된 변수를 바로 터뜨리는 `StrictUndefined`를 제공한다. ([Jinja StrictUndefined](https://jinja.palletsprojects.com/en/stable/api/#jinja2.StrictUndefined))
+- 필요하면 sandboxed environment도 제공한다. ([Jinja sandbox](https://jinja.palletsprojects.com/en/stable/sandbox/))
+
+특히 `StrictUndefined`는 prompt 작업에서 중요합니다.  
+누락된 변수를 조용히 빈 문자열처럼 넘겨 버리면,  
+"렌더링은 됐는데 중요한 블록이 빠진 prompt"가 만들어질 수 있기 때문입니다.
+
+즉 실무에서는 보통:
+- 데이터 shaping은 Python 코드에서 하고
+- Jinja2는 prompt text rendering만 담당하게 두는 편이 안정적입니다.
+
+## 5-5. Jinja2 말고도 어떤 엔진들이 있는가
+템플릿 엔진은 하나가 아닙니다. 실무에서는 "누가 템플릿을 작성하느냐"와 "얼마나 강한 로직을 허용하느냐"에 따라 선택이 달라집니다.
+
+- **Jinja2**: Python 앱에서 가장 무난한 기본 선택지. 프롬프트 자산화, partial, macro, inheritance에 적합합니다. ([Jinja intro](https://jinja.palletsprojects.com/en/stable/intro/))
+- **Mako**: 더 Python-like하고 강력합니다. 대신 템플릿 안으로 로직이 들어가기 쉬워서 prompt 자체가 프로그램처럼 비대해질 수 있습니다. ([Mako docs](https://www.makotemplates.org/))
+- **Liquid**: Shopify가 만든 제한된 템플릿 언어 계열입니다. 사용자가 편집 가능한 템플릿 surface를 열어 줄 때 자주 검토합니다. ([Shopify Liquid docs](https://shopify.dev/docs/api/liquid))
+- **Mustache**: logic-less template를 강조합니다. "데이터는 코드에서, 렌더링은 템플릿에서"를 강하게 분리하고 싶을 때 좋습니다. ([Mustache manual](https://mustache.github.io/))
+- **Handlebars**: Mustache 위에 helper와 partial 개념을 더한 쪽에 가깝습니다. JS/Node stack에서 많이 보입니다. ([Handlebars guide](https://handlebarsjs.com/guide/))
+- **Nunjucks**: JS 쪽의 Jinja-like 엔진입니다. 다만 공식 문서가 sandbox 부재를 경고하므로 user-authored template에는 주의가 필요합니다. ([Nunjucks templating](https://mozilla.github.io/nunjucks/templating))
+
+실무 선택 기준은 대체로 이렇습니다.
+
+- Python 백엔드에서 내부 prompt 자산을 관리한다: `Jinja2`
+- 더 강한 Python-style 표현력이 꼭 필요하다: `Mako`
+- end-user editable template surface를 열어야 한다: `Liquid` 계열 우선 검토
+- 로직 없는 render contract를 강제하고 싶다: `Mustache`
+- JS stack에서 partial/helper 중심으로 간다: `Handlebars` / `Nunjucks`
+
+## 5-6. 템플릿 엔진을 쓴다고 해서 모든 로직을 템플릿에 밀어 넣으면 안 된다
+이 부분이 제일 중요합니다.
+
+템플릿 엔진은 prompt를 재사용 가능하게 만들어 주지만,  
+비즈니스 로직까지 템플릿 안으로 밀어 넣으라는 뜻은 아닙니다.
+
+권장되는 분리는 대체로 아래와 같습니다.
+
+- **코드에서 할 일**
+  - 사용자 프로필 계산
+  - tool 후보 선별
+  - retrieval 결과 정제
+  - example sampling
+  - prompt version 선택
+
+- **템플릿에서 할 일**
+  - section 조립
+  - optional block on/off
+  - example loop
+  - format switch
+  - 반복되는 문구 재사용
+
+즉 템플릿은 "로직의 본체"가 아니라 **rendering layer**여야 합니다.
+
+## 5-7. Prompt templating과 prompt caching도 연결된다
+템플릿을 쓰면 caching-friendly 구조를 만들기도 쉬워집니다.
+
+- static prefix: role, global rule, output contract, stable examples
+- dynamic suffix: user query, live context, retrieved snippets
+
+즉 템플릿을 잘 설계하면:
+- 재사용성
+- 유지보수성
+- 실험 편의성
+- cache hit 가능성
+을 같이 개선할 수 있습니다.
+
+## 5-8. 이번 주 실습에서 볼 것
+이번 주에는 아래 두 파일을 같이 보면 됩니다.
+
+- `week3/labs/notebooks/02_prompt_templating_with_jinja2.ipynb`
+- `week3/labs/prompts/template_engine_samples/`
+
+노트북에서는:
+- inline hardcoded prompt와 template engine 버전을 비교하고
+- partial / macro / inheritance / format switch / `StrictUndefined`를 보여주고
+- "어디까지 template로 밀어붙일 수 있는지"를 edge case까지 확인합니다.
 
 ---
 
@@ -993,6 +1108,9 @@ prompt가 실제 결과를 바꾼다는 것을 체감
 
 - OpenAI Prompt Engineering  
   https://www.youtube.com/watch?v=L1h2OdeDKfo
+
+- Additional prompt templating / prompt asset reference  
+  https://www.youtube.com/watch?v=OraYXEr0Irg
 
 ### Course / tutorial
 - ChatGPT Prompt Engineering for Developers (DeepLearning.AI × OpenAI)  
