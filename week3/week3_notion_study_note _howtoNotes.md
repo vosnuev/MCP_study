@@ -231,6 +231,25 @@ prior vid : what is reinforcement learning : https://www.youtube.com/watch?v=cno
 - 그리고 더 밑단으로 내려가면, 이 구조는 다시 **control token이 포함된 최종 token sequence**로 직렬화되어 next-token prediction의 입력이 된다. ([OpenAI Harmony](https://developers.openai.com/cookbook/articles/openai-harmony), [Gemma prompt structure](https://ai.google.dev/gemma/docs/core/prompt-structure), [HF chat templating](https://huggingface.co/docs/transformers/chat_templating))
 - 즉 "결국 긴 문자열"이라는 말은 맞지만, **아무 태그 없는 문자열이 아니라 role/turn/control-token이 들어간 직렬화된 문자열**이라는 점이 중요하다.
 
+#### API / 모델 레벨 흐름 다이어그램
+```mermaid
+flowchart LR
+    A["Human / App intent<br/>raw text, rules, examples, context"] --> B["Framework / host app<br/>split into instructions, history, tools, retrieval, output schema"]
+    B --> C{"Provider API shape"}
+    C --> C1["OpenAI<br/>instructions + input[]"]
+    C --> C2["Anthropic<br/>system + messages[]"]
+    C --> C3["Gemini<br/>system_instruction + contents[]"]
+    C1 --> D["Role-tagged message list / structured request"]
+    C2 --> D
+    C3 --> D
+    D --> E["Provider formatter / chat template<br/>control tokens, turn markers, tool blocks"]
+    E --> F["Tokenizer -> token IDs"]
+    F --> G["LLM inference<br/>next-token prediction over serialized sequence"]
+```
+
+- 이 그림에서 핵심은 사람이 raw text처럼 생각한 입력도 framework 단계에서 instruction / history / tool / context로 나뉘고, provider가 요구하는 request shape로 재조립된다는 점이다.
+- 그리고 모델은 최종적으로 단순 문자열이 아니라, role과 turn 구조가 반영된 직렬화 결과를 token sequence로 받아들인다. ([OpenAI Harmony](https://developers.openai.com/cookbook/articles/openai-harmony), [Gemma prompt structure](https://ai.google.dev/gemma/docs/core/prompt-structure))
+
 #### OpenAI 계열에서 확인되는 것
 - OpenAI의 최신 공개 Model Spec은 역할별 authority를 명시한다. ([OpenAI Model Spec](https://model-spec.openai.com/2025-10-27.html))
   - `root > system > developer > user > guideline`
@@ -519,22 +538,16 @@ prior vid : what is reinforcement learning : https://www.youtube.com/watch?v=cno
 - 즉 prompt structure는 품질뿐 아니라 **운영 비용과 응답 속도**에도 직접 영향을 준다.
 
 ## Chapter 5. Prompting의 역사
-- Zero-shot / Few-shot
-- Chain-of-Thought (CoT)
-- Self-Consistency
-- Least-to-Most
-- Plan-and-Solve
-- Program-of-Thoughts
-- ReAct
-- Tree of Thoughts
-- Self-Refine
+- 초기에는 few-shot, instruction, soft prompt처럼 **task adaptation**이 중심이었다.
+- 이후 CoT, Self-Consistency, Least-to-Most, Plan-and-Solve, Program-of-Thoughts 같은 **reasoning prompt**가 등장했다.
+- 2023년 이후에는 ReAct, Tree of Thoughts, Self-Refine, Reflexion, ReWOO처럼 **planning / acting / verification / self-improvement** 흐름으로 확장되었다.
+- 최근에는 APE, Self-Discover, DSPy처럼 **prompt/program optimization**으로 관심이 이동하고 있다.
 
 ## Chapter 6. 논문들은 어떻게 좋은 prompt를 판단했는가
-- baseline
-- benchmark
-- metric
-- prompt pattern
-- ablation / 비교 방식
+- 전통적인 prompt 논문 평가는 대체로 **final answer accuracy** 중심이었다.
+- 하지만 agent 평가는 **trace, tool-call correctness, state change, latency, cost, safety**까지 함께 본다.
+- 따라서 논문을 읽을 때는 baseline, benchmark, metric, ablation과 함께 **무엇을 성공으로 정의했는지**를 먼저 봐야 한다.
+- 이 장의 마지막에서는 prompt paper 평가와 AI agent evaluation이 왜 다른지, 그리고 이후에 무엇을 더 봐야 하는지 연결한다.
 
 ## Chapter 7. Prompt harness engineering 한 스푼
 - dataset
@@ -1003,63 +1016,80 @@ OpenAI와 xAI가 static content를 앞에 두고 exact prefix를 유지하라고
 
 # 7. Prompting의 역사: 왜 이런 방법론들이 나왔는가
 
-## Zero-shot / Few-shot
-- 제일 기본적인 prompting
-- 모델에게 형식과 스타일, 판단 기준을 보여줌
+## 7-1. 이 장의 핵심 메시지
+- prompting history는 기법 이름을 외우는 장이 아니라, 모델이 어디에서 자주 실패했고 연구자들이 그 실패를 어떤 구조로 보완하려 했는지를 보는 장이다.
+- 초기에는 `few-shot / instruction / soft prompt`처럼 task adaptation이 중심이었고, 이후에는 reasoning, planning, acting, verification, self-improvement, prompt/program optimization으로 관심이 이동했다.
+- 최신 모델에서는 예전 기법 일부가 기본 능력에 흡수되었지만, decomposition, planning, verification, tool use라는 아이디어 자체는 여전히 agent 설계에 남아 있다.
 
-## Chain-of-Thought (CoT)
-- intermediate reasoning step을 드러내면 어려운 reasoning task에서 성능이 좋아짐
-- arithmetic / commonsense / symbolic reasoning에서 큰 효과
+## 7-2. 2020-2021: few-shot, instruction, soft prompt
+- GPT-3는 zero-shot, one-shot, few-shot example만으로도 다양한 NLP task adaptation이 가능하다는 점을 보여 주었다. 여기서 prompt는 "학습 없이 task를 지정하는 인터페이스"로 읽히기 시작했다. ([GPT-3](https://arxiv.org/abs/2005.14165))
+- FLAN은 instruction tuning을 통해 unseen task generalization을 높일 수 있다고 보여 주며, prompt engineering의 초점을 "예시를 어떻게 넣나"에서 "instruction format을 어떻게 학습시키나"로 넓혔다. ([FLAN](https://arxiv.org/abs/2109.01652))
+- LM-BFF는 small-data classification/regression에서 prompt template와 demonstration selection을 tuning 변수로 다뤘고, Prefix-Tuning은 discrete prompt 대신 continuous soft prompt를 학습하는 방향을 열었다. ([LM-BFF](https://arxiv.org/abs/2012.15723), [Prefix-Tuning](https://arxiv.org/abs/2101.00190))
 
-## Self-Consistency
-- CoT를 한 번만 뽑지 않고 여러 reasoning path를 샘플링해 가장 일관된 답을 고름
+## 7-3. 2022: reasoning prompt의 본격화
+- Chain-of-Thought는 intermediate reasoning step을 few-shot exemplar로 노출하면 arithmetic, commonsense, symbolic reasoning에서 성능이 오를 수 있음을 보여 주었다. ([Chain-of-Thought](https://arxiv.org/abs/2201.11903))
+- Zero-shot-CoT는 `Let's think step by step` 같은 간단한 trigger만으로도 reasoning benchmark에서 유사한 효과를 낼 수 있다고 보였다. ([Large Language Models are Zero-Shot Reasoners](https://arxiv.org/abs/2205.11916))
+- Self-Consistency는 여러 reasoning path를 샘플링해 가장 일관된 답을 고르는 decoding 전략을 제안했고, Least-to-Most는 harder-than-demo generalization을 위해 문제를 더 작은 subproblem으로 분해했다. ([Self-Consistency](https://arxiv.org/abs/2203.11171), [Least-to-Most](https://arxiv.org/abs/2205.10625))
+- Program-of-Thoughts는 reasoning 일부를 executable program으로 외부화해 계산 오류를 줄이는 쪽으로 prompt 설계를 확장했다. ([Program of Thoughts](https://arxiv.org/abs/2211.12588))
 
-## Least-to-Most
-- 어려운 문제를 더 작은 문제로 분해한 뒤 순차적으로 푸는 방식
+## 7-4. 2023: prompting이 agentic prompting으로 이동
+- ReAct는 reasoning과 acting을 interleave해 QA와 interactive environment를 함께 다루는 prompt 구조를 제안했다. ([ReAct](https://arxiv.org/abs/2210.03629))
+- Plan-and-Solve와 Tree of Thoughts는 reasoning을 `plan -> solve` 또는 `search over thoughts` 구조로 재설계하면서 planning/search를 명시적 prompt 절차로 끌어올렸다. ([Plan-and-Solve](https://arxiv.org/abs/2305.04091), [Tree of Thoughts](https://arxiv.org/abs/2305.10601))
+- Self-Refine, Reflexion, Chain-of-Verification, ReWOO는 self-feedback, memory, verification, token efficiency까지 고려하면서, prompt를 단일 문장보다 workflow에 가까운 artifact로 바꿨다. ([Self-Refine](https://arxiv.org/abs/2303.17651), [Reflexion](https://arxiv.org/abs/2303.11366), [Chain-of-Verification](https://arxiv.org/abs/2309.11495), [ReWOO](https://arxiv.org/abs/2305.18323))
 
-## Plan-and-Solve
-- 먼저 계획을 세우고, 그 계획에 따라 문제를 푸는 zero-shot prompting
+## 7-5. 2024-2026: handcrafted prompt에서 optimization으로
+- Automatic Prompt Engineer는 prompt를 사람이 손으로 고르는 대신 search 대상으로 바꿨고, Self-Discover는 task별 reasoning structure를 모델이 스스로 찾도록 했다. ([Automatic Prompt Engineer](https://openreview.net/forum?id=92gvk82DE-), [Self-Discover](https://arxiv.org/abs/2402.03620))
+- DSPy는 prompt, examples, modules를 dataset-level objective로 compile/optimize하는 방향을 열었고, 이 시점부터 prompt engineering은 "좋은 문장을 쓰는 일"보다 "좋은 LM program을 measurable objective에 맞게 최적화하는 일"에 가까워졌다. ([DSPy](https://arxiv.org/abs/2310.03714))
 
-## Program-of-Thoughts
-- reasoning과 computation을 분리해서, 계산은 프로그램 실행에 맡김
-
-## ReAct
-- reasoning과 action을 interleave
-- reasoning만으로는 부족하고, 환경과 상호작용하면서 정보를 모으게 함
-
-## Tree of Thoughts
-- 단일 reasoning path가 아니라 여러 thought path를 탐색하는 방식
-
-## Self-Refine
-- 초안 → 자기 피드백 → 수정의 루프
-
-## 이 챕터의 핵심 메시지
-이 기법들은 오래된 “팁”이 아니라,  
-**reasoning과 action 문제를 prompting만으로 어떻게 다뤄볼 수 있을지에 대한 연구 흐름**입니다.
-
-단, 최신 reasoning model에서는 explicit CoT 유도가 항상 도움이 되는 것은 아닙니다.  
-왜 그런 기법이 나왔는지를 이해한 뒤, 모델 특성에 맞게 적용해야 합니다.
+## 7-6. 이 장에서 가져가야 하는 해석
+- 초기 prompt 연구의 질문은 주로 "이 모델이 prompt만으로 새 task에 적응하는가"였다.
+- reasoning prompt의 질문은 "중간 추론이나 분해 구조를 넣으면 더 어려운 문제를 풀 수 있는가"였다.
+- agentic prompting의 질문은 "계획하고, 행동하고, 검증하고, 다시 시도하게 만들 수 있는가"였다.
+- 최신 optimization 흐름의 질문은 "좋은 prompt를 감으로 쓰지 말고 objective로 search/compile할 수 있는가"이다.
 
 ---
 
 # 8. 논문은 어떻게 “좋은 prompt”를 판단했나
 
-논문을 볼 때 아래 5가지를 확인하면 좋습니다.
+## 8-1. 먼저 결론: prompt paper 평가와 agent 평가는 다르다
+- 전통적인 prompt 논문 평가는 보통 같은 모델에 prompt pattern만 바꿔 넣고 final answer accuracy를 비교하는 정적 평가였다.
+- 반면 AI agent 평가는 tool-call correctness, trajectory quality, state change, cost, latency, safety, human intervention까지 같이 보는 동적 평가에 가깝다. ([OpenAI evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices/), [OpenAI trace grading](https://developers.openai.com/api/docs/guides/trace-grading/))
+- AgentBench, GAIA, SWE-bench, BFCL 같은 benchmark는 이런 차이를 잘 보여 준다. ([AgentBench](https://arxiv.org/abs/2308.03688), [GAIA](https://arxiv.org/abs/2311.12983), [SWE-bench](https://arxiv.org/abs/2310.06770), [BFCL](https://openreview.net/forum?id=2GmDdhBdDk))
 
+## 8-2. 논문을 읽을 때 먼저 확인할 5가지
 1. **문제 정의**  
-   기존 방식의 한계가 뭐였나
+   기존 방식의 한계가 무엇이었는가
 
 2. **핵심 아이디어**  
-   어떤 prompting pattern을 새로 제안했나
+   어떤 prompting pattern을 새로 제안했는가
 
 3. **비교 기준(baseline)**  
-   무엇과 비교했나
+   무엇과 비교했는가
 
 4. **benchmark / metric**  
-   어떤 데이터셋, 어떤 평가 지표를 썼나
+   어떤 데이터셋과 어떤 지표를 썼는가
 
 5. **결과 해석**  
-   어느 구간에서 개선이 컸고, 한계는 뭐였나
+   무엇이 실제로 좋아졌고, 무엇은 아직 해결되지 않았는가
+
+## 8-3. 대표 논문들은 실제로 무엇을 어떻게 평가했는가
+- GPT-3는 zero-shot, one-shot, few-shot을 바꿔 가며 translation, QA, cloze, commonsense, arithmetic, 일부 생성 과제를 비교했다. 즉 핵심은 exemplar 수와 template가 held-out task 성능을 얼마나 바꾸는가였다. ([GPT-3](https://arxiv.org/abs/2005.14165))
+- FLAN은 instruction tuning 후 unseen task generalization을 봤고, LM-BFF는 small-data 분류에서 template/demonstration selection 효과를 봤으며, Prefix-Tuning은 generation/summarization에서 full fine-tuning 대비 성능과 low-data generalization을 봤다. ([FLAN](https://arxiv.org/abs/2109.01652), [LM-BFF](https://arxiv.org/abs/2012.15723), [Prefix-Tuning](https://arxiv.org/abs/2101.00190))
+- CoT, Zero-shot-CoT, Self-Consistency, Least-to-Most, Plan-and-Solve, Program-of-Thoughts는 모두 reasoning benchmark에서 큰 차이를 보였지만, 실제 채점표는 대부분 final answer accuracy였다. ([Chain-of-Thought](https://arxiv.org/abs/2201.11903), [Large Language Models are Zero-Shot Reasoners](https://arxiv.org/abs/2205.11916), [Self-Consistency](https://arxiv.org/abs/2203.11171), [Least-to-Most](https://arxiv.org/abs/2205.10625), [Plan-and-Solve](https://arxiv.org/abs/2305.04091), [Program of Thoughts](https://arxiv.org/abs/2211.12588))
+- ReAct는 HotpotQA와 FEVER 같은 QA뿐 아니라 ALFWorld와 WebShop 같은 interactive environment success도 함께 봤고, Tree of Thoughts는 Game of 24, Creative Writing, Mini Crosswords에서 search 구조의 유효성을 비교했다. ([ReAct](https://arxiv.org/abs/2210.03629), [Tree of Thoughts](https://arxiv.org/abs/2305.10601))
+- Self-Refine, Reflexion, Chain-of-Verification, ReWOO는 human preference, pass@1, hallucination reduction, token efficiency, robustness처럼 결과 외의 축을 같이 보기 시작했다. ([Self-Refine](https://arxiv.org/abs/2303.17651), [Reflexion](https://arxiv.org/abs/2303.11366), [Chain-of-Verification](https://arxiv.org/abs/2309.11495), [ReWOO](https://arxiv.org/abs/2305.18323))
+- APE, Self-Discover, DSPy로 오면 더 이상 단일 prompt 문장만 비교하지 않고, validation score나 dataset-level objective를 기준으로 prompt/program 전체를 search/compile한다. ([Automatic Prompt Engineer](https://openreview.net/forum?id=92gvk82DE-), [Self-Discover](https://arxiv.org/abs/2402.03620), [DSPy](https://arxiv.org/abs/2310.03714))
+
+## 8-4. 그래서 실무에서는 무엇을 더 봐야 하나
+- prompt paper 평가는 대체로 출력 품질 중심이다.
+- agent evaluation은 여기에 더해 final outcome, trajectory, tool selection, argument correctness, latency, cost, safety, human review까지 같이 봐야 한다. ([OpenAI evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices/), [OpenAI trace grading](https://developers.openai.com/api/docs/guides/trace-grading/))
+- 따라서 prompt 하나가 논문 benchmark에서 좋아졌다고 해서, 실제 에이전트 시스템이 그대로 좋아졌다고 결론 내리면 안 된다.
+
+## 8-5. 이 장의 마지막 문장
+> prompt paper의 평가는 주로 `출력 품질` 중심이고,  
+> AI agent evaluation은 `시스템 전체의 안정적 작업 수행`을 평가한다.
+
+이 뒤에서는 prompt 자체보다 dataset, rubric, grader, trace, failure log, observability를 어떻게 설계할지로 넘어가게 된다.
 
 ---
 
