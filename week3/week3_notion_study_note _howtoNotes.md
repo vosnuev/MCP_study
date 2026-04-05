@@ -505,10 +505,18 @@ prior vid : what is reinforcement learning : https://www.youtube.com/watch?v=cno
 - 템플릿 자산화 감각을 영상으로 한 번 더 보고 싶다면 추가 영상 레퍼런스도 같이 본다. (https://www.youtube.com/watch?v=OraYXEr0Irg)
 
 ## Chapter 4. Prompt caching
-- static prefix vs dynamic suffix
-- instructions / examples를 앞에 두는 이유
-- cache hit에 유리한 구조
-- prompt 구조가 품질뿐 아니라 비용과 latency에도 영향을 준다는 점
+### 먼저 framing을 분명히 하기
+- prompt caching은 "프롬프트를 잘 쓰는 방법론"이라기보다 **프롬프트를 어떻게 배치하면 비용과 latency가 줄어드는가**의 문제다.
+- 핵심은 대부분의 벤더가 **같은 prefix가 반복될 때** prefill 계산을 재사용한다는 점이다.
+- 따라서 이 장의 질문은 세 가지다.
+  - 어떤 조건에서 cache hit가 나는가?
+  - cache hit가 나면 왜 비용과 latency가 줄어드는가?
+  - OpenAI 말고 Anthropic / Gemini / xAI는 어떤 식으로 이 기능을 제공하는가?
+
+### 4-1. 개발자가 기억해야 할 한 줄 요약
+- static prefix는 앞에, dynamic suffix는 뒤에 둔다.
+- 같은 내용이라도 **앞부분이 조금만 달라지면** cache hit가 깨질 수 있다.
+- 즉 prompt structure는 품질뿐 아니라 **운영 비용과 응답 속도**에도 직접 영향을 준다.
 
 ## Chapter 5. Prompting의 역사
 - Zero-shot / Few-shot
@@ -755,26 +763,241 @@ prompt 실습에 필요한 기능이 거의 다 들어 있습니다.
 
 # 6. Prompt caching: 왜 구조가 비용에도 영향을 주는가
 
-## 핵심 아이디어
-cache hit는 보통 **같은 prefix가 반복될 때** 발생합니다.
+## 6-1. 이 장에서 진짜로 말하고 싶은 것
+prompt caching은 "프롬프트를 더 잘 쓰기 위한 수사학"이 아닙니다.  
+오히려 **같은 prefix를 반복해서 보내는 agent / chat / retrieval workflow에서 비용과 latency를 줄이는 시스템 설계 포인트**에 가깝습니다.
 
-그래서:
-- system instructions
-- examples
+개발자 입장에서 중요한 질문은 아래 세 가지입니다.
+
+1. 어떤 조건에서 cache hit가 나는가
+2. hit가 나면 왜 빨라지고 왜 싸지는가
+3. 벤더별로 자동/명시적 캐싱 방식이 어떻게 다른가
+
+핵심 직관은 단순합니다.
+
+- system instruction
+- long examples
+- tool schema
 - long static context
 - output contract
-같은 **반복되는 내용은 앞쪽에 두고**
 
-- user-specific input
-- per-request context
-- dynamic variables
-같은 **변하는 내용은 뒤쪽에 두는 편**이 유리합니다.
+같은 **반복되는 prefix**를 매 요청마다 다시 prefill 하지 않고 재사용하면,  
+prefill 계산량이 줄어들고 그만큼 latency와 비용이 감소합니다.
 
-즉 prompt 구조는 품질뿐 아니라:
-- latency
-- cost
-- 운영 효율
-에도 직접 영향을 줍니다.
+## 6-2. OpenAI는 prompt caching을 어떻게 설명하는가
+OpenAI 문서는 prompt caching을 비용과 latency 최적화 기능으로 아주 직접적으로 설명합니다.
+
+- OpenAI는 prompt caching이 **latency를 최대 80%**, **input token cost를 최대 90%**까지 줄일 수 있다고 설명합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- 같은 문서에서 cache hit는 **exact prefix match**일 때만 가능하다고 명시하고, static content는 앞에 두고 variable content는 뒤에 두라고 권장합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- 또한 이미지와 tools도 동일해야 같은 prefix로 취급된다고 적습니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+
+OpenAI의 자동 캐싱 조건도 꽤 구체적으로 공개돼 있습니다.
+
+- caching은 **1024 tokens 이상**인 prompt에서 자동으로 활성화됩니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- `usage.prompt_tokens_details.cached_tokens`로 실제 cache hit token 수를 볼 수 있습니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- OpenAI는 요청을 **초기 prefix의 hash** 기준으로 머신에 라우팅하고, 이 hash는 보통 **처음 256 tokens**를 사용하지만 정확한 길이는 모델마다 다를 수 있다고 설명합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- `prompt_cache_key`를 주면 prefix hash와 함께 라우팅에 반영되어 hit rate를 개선할 수 있다고 설명합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- 또한 OpenAI는 같은 `prompt_cache_key`를 너무 거칠게 재사용하지 말고, **각 unique prefix + key 조합이 분당 15회 이하**가 되도록 granularity를 잡으라고 권장합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+
+retention 정책도 문서화돼 있습니다.
+
+- 기본 `in_memory` retention은 보통 **5~10분 inactivity**, 길면 최대 1시간까지 유지된다고 설명합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- 일부 모델은 **24h extended retention**을 지원하고, 이 경우 key/value tensors를 GPU-local storage로 오프로드한다고 설명합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- OpenAI는 cache가 org 간에 공유되지 않는다고도 명시합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+
+가격 측면에서는 모델별 cached input price가 별도로 잡혀 있습니다.
+
+- 예를 들어 `GPT-5.4`는 input이 `$2.50 / 1M tokens`, cached input이 `$0.25 / 1M tokens`입니다. ([OpenAI pricing](https://openai.com/api/pricing/))
+- `GPT-5.4 mini`는 `$0.75 -> $0.075`, `GPT-5.4 nano`는 `$0.20 -> $0.02`입니다. ([OpenAI pricing](https://openai.com/api/pricing/))
+
+즉 OpenAI 관점에서 prompt caching은:
+- 자동으로 켜지고
+- exact prefix match가 필요하고
+- 1024+ tokens에서 의미 있게 작동하며
+- 같은 prefix를 앞에 몰아 놓을수록 비용과 latency 최적화에 유리하다고 정리할 수 있습니다.
+
+### OpenAI Build Hour 영상이 보강해 주는 포인트
+OpenAI의 Build Hour 영상도 같은 메시지를 더 실무적으로 풀어 줍니다. ([Build Hour: Prompt Caching](https://www.youtube.com/watch?v=tECAkJAI_Vk))
+
+- 영상은 prompt caching을 **compute reuse**로 설명합니다. 여러 request가 같은 prefix를 공유하면 그 prefix를 다시 fully process 하지 않고, 새로운 suffix 쪽 계산에만 compute를 더 쓴다는 설명입니다. (`03:15~04:04`) ([Build Hour: Prompt Caching](https://www.youtube.com/watch?v=tECAkJAI_Vk))
+- 같은 영상에서 OpenAI는 caching이 **1024 tokens부터 시작**하고, 그 이후는 **128-token blocks** 단위로 확장되며, cache hit에는 **contiguous prefix**가 필요하다고 설명합니다. (`03:45~04:04`) ([Build Hour: Prompt Caching](https://www.youtube.com/watch?v=tECAkJAI_Vk))
+- 또한 시스템 프롬프트, 이미지, 오디오, 메시지처럼 **이전에 보낸 입력 전체를 prefix**로 생각해야 한다고 정리합니다. (`03:30~03:40`) ([Build Hour: Prompt Caching](https://www.youtube.com/watch?v=tECAkJAI_Vk))
+- latency 예시로는 길이 `1024~200,000` tokens 범위의 prompt들을 비교하면서, 짧은 prompt에서는 TTFT 차이가 작지만 긴 prompt에서는 uncached 대비 **약 67% faster**가 나올 수 있다고 설명합니다. (`05:41~06:24`) ([Build Hour: Prompt Caching](https://www.youtube.com/watch?v=tECAkJAI_Vk))
+- pricing / hit-rate 쪽에서는 `prompt_cache_key`가 단순 플래그가 아니라 **prefix hash와 함께 routing group을 세분화하는 수단**이라고 설명하고, 한 coding customer가 이 키를 도입한 뒤 cache hit rate가 **60% -> 87%**로 올라갔다고 소개합니다. (`15:36~16:39`) ([Build Hour: Prompt Caching](https://www.youtube.com/watch?v=tECAkJAI_Vk))
+- 데모에서도 요지는 같습니다. static한 `~2,000-token` 이미지 처리 prompt는 앞에 고정하고, 매번 바뀌는 이미지는 뒤에 두는 식으로 static/dynamic을 분리해야 cache hit를 극대화할 수 있다고 설명합니다. (`12:29~12:43`) ([Build Hour: Prompt Caching](https://www.youtube.com/watch?v=tECAkJAI_Vk))
+
+## 6-3. Anthropic / Gemini / xAI는 어떻게 다른가
+
+### Anthropic / Claude
+Anthropic은 OpenAI보다 **더 명시적인 cache control surface**를 제공합니다.
+
+- Anthropic은 automatic caching과 explicit cache breakpoints를 둘 다 제공합니다. top-level `cache_control` 하나로 자동 캐싱을 켜거나, block 단위로 breakpoints를 둘 수 있습니다. ([Anthropic prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
+- 자동 캐싱은 multi-turn conversation에서 마지막 cacheable block까지를 자동으로 이동시키며 따라갑니다. ([Anthropic prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
+- default TTL은 **5 minutes**, 필요하면 `ttl: "1h"`로 **1 hour cache**를 쓸 수 있습니다. ([Anthropic prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
+- 최소 cacheable prompt length는 모델별로 다르며, 예를 들어 Sonnet 4.5 / Opus 4 계열 중 일부는 **1024 tokens**, Sonnet 4.6은 **2048**, Opus 4.5는 **4096**입니다. ([Anthropic prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
+- Anthropic은 `tools -> system -> messages` 순서의 계층을 따라 변경이 invalidate 된다고 문서화합니다. ([Anthropic prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
+- 또한 **up to 4 cache breakpoints**와 **20-block lookback window**를 설명해서, 긴 대화에서 breakpoint 설계를 어떻게 해야 하는지까지 꽤 자세히 다룹니다. ([Anthropic prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
+
+가격 구조도 OpenAI와 다릅니다.
+
+- 5-minute cache write는 **base input의 1.25x**
+- 1-hour cache write는 **base input의 2x**
+- cache read는 **base input의 0.1x**
+
+라고 Anthropic이 명시합니다. ([Anthropic prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), [Anthropic pricing docs](https://docs.anthropic.com/en/docs/about-claude/pricing))
+
+예를 들어 Anthropic 가격 페이지는 Claude Opus 4 기준으로:
+- base input `$15 / MTok`
+- prompt caching write `$18.75 / MTok`
+- prompt caching read `$1.50 / MTok`
+
+라고 보여줍니다. ([Anthropic pricing docs](https://docs.anthropic.com/en/docs/about-claude/pricing))
+
+즉 Anthropic은:
+- OpenAI보다 더 명시적이고
+- prefix 어디까지를 cache할지 개발자가 조절할 수 있으며
+- 읽기 비용은 매우 싸지만 write는 무료가 아니라는 점이 특징입니다.
+
+### Google Gemini
+Gemini는 **implicit caching**과 **explicit caching**을 구분해서 설명합니다.
+
+- Gemini 2.5+ 모델에는 **implicit caching**이 기본 활성화돼 있고, cache hit가 나면 cost saving을 자동 반영한다고 설명합니다. 다만 explicit caching과 달리 **cost saving guarantee는 없다**고 명시합니다. ([Gemini caching docs](https://ai.google.dev/gemini-api/docs/caching))
+- explicit caching은 수동 설정이 필요하지만 **guaranteed cost savings**를 주는 방향으로 설명됩니다. ([Gemini caching docs](https://ai.google.dev/gemini-api/docs/caching))
+- Gemini는 common content를 prompt의 beginning에 두고, similar prefix requests를 짧은 시간 안에 보내라고 권장합니다. ([Gemini caching docs](https://ai.google.dev/gemini-api/docs/caching))
+- Gemini 문서는 cached content가 결국 **prompt prefix**이며, model은 cached tokens와 normal input tokens를 구분하지 않는다고도 적습니다. ([Gemini caching docs](https://ai.google.dev/gemini-api/docs/caching))
+- minimum token threshold는 모델마다 다르며, 예를 들어 Gemini 2.5 Flash는 **1024**, Gemini 2.5 Pro는 **4096**으로 안내합니다. ([Gemini caching docs](https://ai.google.dev/gemini-api/docs/caching))
+
+가격 구조는 모델별로 다르고, explicit caching은 **storage fee**까지 포함됩니다.
+
+- 예를 들어 Gemini pricing 문서는 어떤 모델에서 `Context caching price`와 함께 `$... / 1,000,000 tokens per hour` 형태의 storage price를 별도로 표시합니다. ([Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing))
+- 즉 Gemini는 OpenAI/Anthropic과 달리 **cache storage 비용**까지 노출한다는 점이 눈에 띕니다. ([Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing))
+
+정리하면 Gemini는:
+- implicit caching과 explicit caching을 분리하고
+- implicit은 자동이지만 guarantee가 없고
+- explicit은 확실한 savings 대신 storage 개념까지 같이 가져온다는 점이 특징입니다.
+
+### xAI / Grok
+xAI는 prompt caching을 **자동 기능**으로 설명하지만, OpenAI보다 대화형 prefix matching 서술이 더 직관적입니다.
+
+- xAI는 consecutive requests가 같은 starting messages를 공유하면 beginning messages를 cache에서 서빙한다고 설명합니다. ([xAI prompt caching docs](https://docs.x.ai/developers/advanced-api-usage/prompt-caching))
+- "cache works from the start of your messages array"라고 쓰고, beginning messages가 **exactly match**해야 prefix가 cache hit된다고 설명합니다. ([xAI prompt caching how it works](https://docs.x.ai/developers/advanced-api-usage/prompt-caching/how-it-works))
+- xAI도 faster TTFT와 lower cost를 직접 언급합니다. ([xAI prompt caching docs](https://docs.x.ai/developers/advanced-api-usage/prompt-caching))
+- 다만 cache는 **100% guaranteed가 아니고**, eviction이나 routing 때문에 miss가 날 수 있다고 분명히 적습니다. ([xAI prompt caching how it works](https://docs.x.ai/developers/advanced-api-usage/prompt-caching/how-it-works))
+- 그래서 `x-grok-conv-id` 또는 Responses API의 `prompt_cache_key`를 일관되게 쓰라고 권장합니다. ([xAI prompt caching best practices](https://docs.x.ai/developers/advanced-api-usage/prompt-caching/best-practices))
+- 또한 earlier messages를 수정/삭제/재정렬하지 말고, static content를 앞에 두라고 권장합니다. ([xAI prompt caching best practices](https://docs.x.ai/developers/advanced-api-usage/prompt-caching/best-practices))
+
+xAI는 cached prompt tokens가 별도 token category라고 설명합니다.
+
+- docs는 cached prompt tokens를 "served from cache rather than recomputed"라고 설명합니다. ([xAI models and pricing](https://docs.x.ai/developers/models))
+- rate limits 문서도 cached prompt tokens는 cached prompt token price로 청구된다고 적습니다. ([xAI rate limits](https://docs.x.ai/developers/rate-limits))
+
+즉 xAI는:
+- 자동 캐싱
+- exact prefix from start of messages
+- stable conversation id로 hit rate 극대화
+- eviction/routing으로 인해 best-effort
+
+라는 성격이 강합니다.
+
+## 6-4. 공통점과 차이점 한 번에 정리
+세 벤더를 비교하면 패턴은 비슷하지만 노출 방식은 다릅니다.
+
+- **OpenAI**: 자동 캐싱 중심, exact prefix match, 1024+ tokens, `prompt_cache_key`, in-memory vs 24h retention
+- **Anthropic**: automatic + explicit breakpoints, 5m / 1h TTL, breakpoint 설계와 invalidation 규칙을 매우 자세히 공개
+- **Gemini**: implicit vs explicit caching 분리, explicit은 guaranteed savings + storage price
+- **xAI**: automatic prefix caching, `x-grok-conv-id` 중심의 best-effort routing 최적화
+
+실무적으로는 모두 같은 교훈으로 수렴합니다.
+
+- static prefix를 앞에 둔다
+- 앞부분을 수정하지 않는다
+- suffix만 append하는 구조가 유리하다
+- usage metadata에서 실제 cached token 수를 본다
+
+## 6-5. 기술적으로는 무엇이 캐시되는가
+여기서 중요한 구분이 하나 있습니다.
+
+### A. 생성 중의 KV cache
+같은 request 안에서 token을 하나씩 생성할 때,  
+모델은 이전 token들의 attention 계산을 매번 처음부터 다시 하지 않기 위해 **KV cache**를 사용합니다.  
+이건 autoregressive decoding의 기본 최적화입니다. ([Hugging Face caching](https://huggingface.co/docs/transformers/cache_explanation), [Hugging Face KV cache](https://huggingface.co/docs/transformers/kv_cache))
+
+### B. request 간 prompt caching / context caching
+반면 이 장에서 말하는 prompt caching은  
+**서로 다른 request 사이에서 같은 prefix의 prefill 결과를 재사용하는 것**에 가깝습니다.
+
+- OpenAI는 extended prompt caching이 **key/value tensors**를 GPU-local storage로 오프로드한다고 공개합니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching))
+- Hugging Face 문서도 prefix prompt에 대해 KV pairs를 미리 채워 두고 재사용하는 `prefill a cache (prefix caching)` 패턴을 설명합니다. ([Hugging Face KV cache](https://huggingface.co/docs/transformers/kv_cache))
+
+즉 아주 러프하게 말하면:
+- decode 단계의 KV cache는 **한 request 안에서의 재사용**
+- prompt caching은 **여러 request 사이에서의 prefix 재사용**
+
+입니다.
+
+이 장에서는 이 정도만 이해하면 충분합니다.  
+트랜스포머 내부의 attention 수식이나 embedding table 자체를 파고들 필요는 없습니다.
+
+## 6-6. 어디에서 비용을 아끼는가
+LLM 추론을 아주 거칠게 나누면 보통 아래 순서로 생각할 수 있습니다.
+
+1. 입력을 token으로 바꾼다
+2. 긴 prefix를 한꺼번에 prefill 한다
+3. attention layer에서 KV를 만든다
+4. 이후 새 token을 decode 한다
+5. 최종 응답을 반환한다
+
+prompt caching이 크게 이득을 주는 구간은 보통 **긴 prefix prefill** 쪽입니다.  
+매번 같은 instructions, examples, tools, large context를 다시 읽고 계산하는 비용을 줄이기 때문입니다.
+
+아래 그림은 이 장에서 가져가면 되는 수준의 단순화된 개념도입니다.
+
+```mermaid
+flowchart LR
+    A["Request arrives"] --> B["Tokenize and identify stable prefix"]
+    B --> C["Route / lookup cache for the prefix"]
+    C --> D{"Exact prefix cache hit?"}
+    D -->|Yes| E["Reuse cached prefill / KV state"]
+    D -->|No| F["Run full prefill on the prefix"]
+    F --> G["Store cacheable prefix state"]
+    E --> H["Decode only the new suffix"]
+    G --> H
+    H --> I["Return response and usage metadata"]
+```
+
+핵심은 두 문장으로 끝납니다.
+
+- **같은 prefix를 재계산하지 않을수록 빨라진다.**
+- **같은 prefix를 재계산하지 않을수록 입력 비용도 줄어든다.**
+
+## 6-7. 그래서 prompt를 어떻게 배치해야 하는가
+결론은 surprisingly simple 합니다.
+
+- system prompt
+- long examples
+- tool definitions
+- large reference docs
+- stable output contract
+
+같은 **잘 안 바뀌는 것**은 가능한 앞에 둡니다.
+
+- user query
+- request-specific context
+- timestamp
+- session-specific retrieval snippets
+- volatile metadata
+
+같은 **자주 바뀌는 것**은 뒤로 보냅니다.
+
+Anthropic 문서가 "breakpoint를 varying block이 아니라 static prefix의 마지막 block에 두라"고 설명하는 이유도 정확히 이 때문입니다. ([Anthropic prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
+
+OpenAI와 xAI가 static content를 앞에 두고 exact prefix를 유지하라고 말하는 것도 같은 원리입니다. ([OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching), [xAI prompt caching best practices](https://docs.x.ai/developers/advanced-api-usage/prompt-caching/best-practices))
+
+## 6-8. 이 장에서 가져가야 하는 실전 문장
+- prompt caching은 "프롬프트 문장력"이 아니라 **prefix 재사용 설계**의 문제다.
+- 벤더별 surface는 달라도, 모두 **stable prefix를 앞에 두라**는 교훈으로 수렴한다.
+- prompt 구조를 잘 잡으면 품질만이 아니라 **latency와 cost**도 함께 최적화된다.
 
 ---
 
@@ -1109,6 +1332,9 @@ prompt가 실제 결과를 바꾼다는 것을 체감
 - OpenAI Prompt Engineering  
   https://www.youtube.com/watch?v=L1h2OdeDKfo
 
+- OpenAI Build Hour: Prompt Caching  
+  https://www.youtube.com/watch?v=tECAkJAI_Vk
+
 - Additional prompt templating / prompt asset reference  
   https://www.youtube.com/watch?v=OraYXEr0Irg
 
@@ -1122,6 +1348,48 @@ prompt가 실제 결과를 바꾼다는 것을 체감
 ---
 
 ## F. Benchmark / pricing / security references
+
+### Prompt caching / inference optimization
+- OpenAI prompt caching guide  
+  https://developers.openai.com/api/docs/guides/prompt-caching
+
+- OpenAI API pricing  
+  https://openai.com/api/pricing/
+
+- Anthropic prompt caching  
+  https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+
+- Anthropic pricing docs  
+  https://docs.anthropic.com/en/docs/about-claude/pricing
+
+- Gemini API caching  
+  https://ai.google.dev/gemini-api/docs/caching
+
+- Gemini API pricing  
+  https://ai.google.dev/gemini-api/docs/pricing
+
+- xAI prompt caching overview  
+  https://docs.x.ai/developers/advanced-api-usage/prompt-caching
+
+- xAI prompt caching: how it works  
+  https://docs.x.ai/developers/advanced-api-usage/prompt-caching/how-it-works
+
+- xAI prompt caching: best practices  
+  https://docs.x.ai/developers/advanced-api-usage/prompt-caching/best-practices
+
+- xAI models and pricing  
+  https://docs.x.ai/developers/models
+
+- xAI consumption and rate limits  
+  https://docs.x.ai/developers/rate-limits
+
+- Hugging Face cache explanation  
+  https://huggingface.co/docs/transformers/cache_explanation
+
+- Hugging Face KV cache  
+  https://huggingface.co/docs/transformers/kv_cache
+
+### Benchmark / pricing / security
 
 - Artificial Analysis State of AI: 2025 Year-End Edition  
   https://artificialanalysis.ai/downloads/state-of-ai/2025/2025-Year-End-Artificial-Analysis-State-of-AI-Highlights-Report.pdf
