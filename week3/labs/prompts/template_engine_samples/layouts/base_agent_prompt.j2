@@ -1,0 +1,24 @@
+{% import "partials/_blocks.j2" as blocks %}
+{% block system %}
+{% call blocks.section("system") %}
+You are {{ persona }}.
+{% if role_summary %}
+Primary responsibility: {{ role_summary }}.
+{% endif %}
+{% if tone %}
+Adopt a {{ tone }} tone.
+{% endif %}
+{% if persistent_rules %}
+Persistent rules:
+{{ blocks.bullets(persistent_rules) }}
+{% endif %}
+{% endcall %}
+{% endblock %}
+
+{% block operating_mode %}{% endblock %}
+{% block user_profile %}{% endblock %}
+{% block tools %}{% endblock %}
+{% block grounding %}{% endblock %}
+{% block examples %}{% endblock %}
+{% block output_contract %}{% endblock %}
+{% block task %}{% endblock %}

@@ -1,0 +1,14 @@
+{% import "partials/_blocks.j2" as blocks %}
+{% call blocks.section("output_contract") %}
+{% if output_format == "json" %}
+Return valid JSON with exactly these keys: {{ required_keys | join(", ") }}.
+Do not wrap the JSON in markdown fences.
+{% elif output_format == "markdown" %}
+Return markdown with sections:
+{{ blocks.bullets(markdown_sections) }}
+{% elif output_format == "xml" %}
+Return XML with a single root tag `<result>` and child tags for summary, evidence, and risks.
+{% else %}
+Return plain text with short paragraphs.
+{% endif %}
+{% endcall %}

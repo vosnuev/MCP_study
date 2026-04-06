@@ -1,0 +1,12 @@
+[
+  {
+    "label": "A",
+    "title": "Generic assistant prompt",
+    "system_prompt_file": "system_A.txt"
+  },
+  {
+    "label": "B",
+    "title": "Qwen-guided workflow prompt",
+    "system_prompt_file": "system_B.txt"
+  }
+]
