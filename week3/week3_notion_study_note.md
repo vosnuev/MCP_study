@@ -62,33 +62,10 @@
 - agent 실패를 "모델이 멍청해서"로 뭉개면 안 된다. 실제로는 **모델 성능 / prompt contract / tool wiring / eval 설계**를 분리해서 봐야 한다.
 - 여기서 말하는 "tool을 잘 쓴다"는 것도 결국 prompt 문제다. tool description, tool-use rule, output contract 같은 instruction이 모델 행동을 바꾼다. 그래도 안정화가 안 되면 그 다음에 SFT / RLHF / tool-use fine-tuning 이야기가 나온다.
 - prompt는 기능 제어 수단이면서 동시에 공격 표면이기도 하다. prompt injection, system prompt leakage, tool poisoning 같은 문제가 여기서 바로 연결된다.
+ 이 데이터를 바탕으로 진짜 가성비가 좋은 모델을 3개 추천하고, 왜 그 모델이 가격 대비 괜찮은지 분석해서 설명해 줘.
 
-### Chapter 1 mini lab preview
-- 같은 user request를 두고 **internal prompt만 바꿔서** 결과를 비교한다.
-- 비교 항목은 정확성만이 아니라 **형식 준수, 누락, 환각, tool-use honesty, 비용/latency**까지 본다.
-- 이 실습의 목적은 "좋은 prompt는 길다"를 보여주는 것이 아니라, **좋은 prompt는 역할, 제약, tool usage rule, 산출 형식, 검증 기준이 구조화되어 있다**는 점을 체감하게 하는 것이다.
-
-### 케이스 스터디: 네이버 AI 쇼핑 가이드 시연
-- 네이버 공식 설명에 따르면 `AI 쇼핑 가이드`는 **쇼핑 이력과 관심사를 반영한 개인 맞춤형 상품 추천**에 초점이 있다.
-- 따라서 짧은 탐색형 요청에는 잘 맞지만, **브랜드별 대량 수집 + 통계 + 비교 분석** 같은 긴 workflow 요청은 다른 문제로 바뀐다. 이 해석은 수업용 inference다.
-- 이 시연의 포인트는 "서비스가 멍청하다"가 아니라, **실서비스는 비용과 latency 제약 때문에 모든 요청을 무제한 고성능 agent로 처리할 수 없고, 그래서 prompt / workflow 설계가 중요하다**는 점을 보여주는 것이다.
-
-짧은 요청:
-```text
-32인치 QHD 모니터 추천해줘. 사무용이랑 영상 시청용으로 쓸 거고, 가성비 좋은 모델 위주로 보고 싶어.
-```
-
-긴 요청:
-```text
-나는 32인치 QHD 모니터를 찾고 있어. 한성, LG, 삼성, 알파스캔, 델, 필립스, 뉴싱크 같은 브랜드를 대상으로 각각 검색해서 가격이 낮은 순서부터 높은 순서까지 20개씩 정리해 줘. 그 다음 각 브랜드별 평균 가격, 최소값, 최대값을 계산하고, 주사율/패널 종류/밝기/HDR 지원/스피커 유무/베사홀/AS 특징 같은 스펙을 비교하는 표를 만들어 줘. 마지막에는 이 데이터를 바탕으로 진짜 가성비가 좋은 모델을 3개 추천하고, 왜 그 모델이 가격 대비 괜찮은지 분석해서 설명해 줘.
-```
 
 ### 실습용 모델 방향
-- 기본 후보는 **작고 반복 실험이 쉬운 open model**로 잡는 것이 좋다.
-- 첫 번째 노트북 실습은 `qwen/qwen3-8b`로 가도 된다. reasoning / non-thinking을 오갈 수 있는 계열이라 도구 사용 instruction에 따라 행동 차이가 더 눈에 띌 수 있다.
-- 예를 들어 `google/gemma-3-12b-it` 같은 모델은 수업에서 여러 번 돌려 보기 좋고, 같은 모델에 prompt만 바꿨을 때 차이를 보여주기에도 깔끔하다.
-- benchmark 점수는 모델 후보를 고르는 참고자료일 뿐이며, 실제 판단은 Chapter 8의 작은 harness / eval로 이어져야 한다.
-
 ## Chapter 2. Prompt의 구조와 종류
 - System / Developer prompt
 - User prompt
