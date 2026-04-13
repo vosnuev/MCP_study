@@ -15,14 +15,12 @@ Week 4 수업용 representation / vanilla RAG / agentic RAG / Graph RAG 실습 �
 - `notebooks/03_agentic_rag_with_agents_sdk.ipynb`
   Asteria corpus 위에서 Agent SDK + OpenRouter로 `search -> open -> re-search` loop를 실행하는 agentic RAG를 보여줍니다.
 - `notebooks/04_graph_rag_relational_retrieval.ipynb`
-  ontology, seed triples, Cypher, graph retrieval을 relation-heavy query 중심으로 다룹니다. 이 notebook은 Neo4j 기반 GraphRAG 실습입니다.
-- `notebooks/05_demo_retriever_friendly_documents.ipynb`
-  강사 demo용으로 문서 포맷, chunking, metadata, mini eval, ops 관점을 짧게 보여줍니다.
+  ontology, seed triples, Cypher, graph retrieval을 relation-heavy query 중심으로 다룹니다. Neo4j seed graph를 실제로 띄우고, OpenAI Agents SDK agent가 graph tool을 호출하는 흐름까지 포함합니다.
 
 ## 설계 원칙
 
 - Lab 1의 main flow는 작고 통제된 corpus를 사용합니다.
-- Lab 3~5는 같은 fictional enterprise corpus인 `Asteria Corp`를 공유합니다.
+- Lab 3~4는 같은 fictional enterprise corpus인 `Asteria Corp`를 공유합니다.
 - 모든 랩은 성공 사례 1개와 실패 사례 1개를 반드시 설명하도록 셀 구조를 잡았습니다.
 
 ## 프로젝트 구조
@@ -45,8 +43,7 @@ week4/labs
     ├── 01_sparse_word2vec_bert_representation.ipynb
     ├── 02_vanilla_rag_real_report.ipynb
     ├── 03_agentic_rag_with_agents_sdk.ipynb
-    ├── 04_graph_rag_relational_retrieval.ipynb
-    └── 05_demo_retriever_friendly_documents.ipynb
+    └── 04_graph_rag_relational_retrieval.ipynb
 ```
 
 ## 빠른 시작
@@ -63,7 +60,6 @@ Jupyter를 띄운 뒤에는 아래 순서를 권장합니다.
 2. `02_vanilla_rag_real_report.ipynb`
 3. `03_agentic_rag_with_agents_sdk.ipynb`
 4. `04_graph_rag_relational_retrieval.ipynb`
-5. `05_demo_retriever_friendly_documents.ipynb`
 
 ## 환경 변수
 
@@ -137,7 +133,7 @@ docker compose -f week4/labs/docker-compose.neo4j.yml --env-file week4/labs/.env
 ## 이 스캐폴드에 이미 들어간 것
 
 - Lab 1용 한국어 mini corpus
-- Lab 3~5에서 공유하는 `Asteria Corp` fictional enterprise corpus
+- Lab 3~4에서 공유하는 `Asteria Corp` fictional enterprise corpus
 - memory session, graph seed triple, document-ops demo data
 - PRD를 따라간 셀 단위 notebook skeleton
 
@@ -146,4 +142,4 @@ docker compose -f week4/labs/docker-compose.neo4j.yml --env-file week4/labs/.env
 - 실제 수업 환경에 맞춘 model name 조정
 - Lab 3 agentic RAG loop의 최종 구현 디테일
 - Lab 4 Neo4j 인스턴스 연결 여부와 실제 적재 실행
-- Lab 5 mini eval rubric의 수업 버전 확정
+- Graph query case를 수업 환경에 맞게 더 추가하거나 조정
