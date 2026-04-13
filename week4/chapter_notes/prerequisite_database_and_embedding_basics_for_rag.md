@@ -144,7 +144,7 @@ BM25나 keyword search는 inverted index를 씁니다.
 
 을 바로 찾을 수 있게 합니다.
 
-이게 Lab 1과 Lab 2에서 보는 sparse retrieval의 출발점입니다.
+이게 Lab 1에서 보는 sparse retrieval의 출발점입니다.
 
 ### Vector DB에서의 index
 
@@ -384,7 +384,7 @@ RAG에서 vector DB가 자주 등장하는 이유는 이 흐름이 너무 자연
 
 라고 구분하면 됩니다.
 
-Lab 2에서 top-k와 recall을 보는 건 표현만의 문제가 아니라,  
+Lab 1 하단 rerank extension에서 top-k와 failure case를 보는 건 표현만의 문제가 아니라,  
 candidate generation 구조 자체의 문제라는 점을 연결해 줍니다.
 
 ---
@@ -460,12 +460,12 @@ representation이 retrieval의 시작점이라는 걸 확인합니다.
 - Word2Vec
 - BERT embedding
 
-### Lab 2
+### Lab 1 하단 extension
 
-retriever와 reranker를 분리해서 봅니다.
+representation 비교 바로 뒤에서 candidate generation과 rerank limitation을 붙여 봅니다.
 
-- top-k
-- recall
+- top-k candidate pool
+- rerank
 - rerank limitation
 
 ### Lab 3

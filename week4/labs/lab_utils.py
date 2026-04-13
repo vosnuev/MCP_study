@@ -216,15 +216,6 @@ def load_asteria_chunks() -> list[dict[str, Any]]:
 def load_asteria_chunks_df() -> pd.DataFrame:
     return pd.DataFrame(load_asteria_chunks())
 
-
-def load_lab2_gold_queries() -> list[dict[str, Any]]:
-    return load_json(DATA_DIR / "lab2_gold_queries.json")
-
-
-def load_lab2_queries_df() -> pd.DataFrame:
-    return pd.DataFrame(load_lab2_gold_queries())
-
-
 def load_memory_dialogues() -> dict[str, Any]:
     return load_json(DATA_DIR / "memory_dialogues.json")
 

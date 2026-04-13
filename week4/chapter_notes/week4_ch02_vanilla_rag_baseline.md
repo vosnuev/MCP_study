@@ -122,7 +122,7 @@ flowchart TD
 
 - indexing 단계와 query 단계를 swimlane처럼 나눠 보면 구조를 훨씬 빨리 잡을 수 있다.
 - `top-k=3`과 `top-k=20`을 비교해 보면 recall과 noise가 함께 움직인다는 감각이 바로 잡힌다.
-- `retrieve -> rerank -> answer` 순서를 Lab 2 실습과 연결해 보면 baseline이 더 선명해진다.
+- `retrieve -> rerank -> answer` 순서를 Lab 1 하단 rerank extension과 연결해 보면 baseline이 더 선명해진다.
 
 ## 7. 읽고 나서 스스로 설명해보기
 
