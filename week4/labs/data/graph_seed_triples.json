@@ -1,0 +1,278 @@
+{
+  "ontology": {
+    "node_types": [
+      "Person",
+      "Team",
+      "Project",
+      "System",
+      "Policy",
+      "Incident",
+      "CustomerTier",
+      "Document"
+    ],
+    "edge_types": [
+      "BELONGS_TO",
+      "OWNS",
+      "AFFECTS",
+      "HAS_POLICY",
+      "EXCEPTION_FOR",
+      "RELATED_TO",
+      "MENTIONED_IN"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "person_jina_kim",
+      "type": "Person",
+      "name": "Jina Kim"
+    },
+    {
+      "id": "person_customer_success_director",
+      "type": "Person",
+      "name": "Customer Success Director"
+    },
+    {
+      "id": "person_reliability_lead",
+      "type": "Person",
+      "name": "Reliability Lead"
+    },
+    {
+      "id": "team_customer_reliability",
+      "type": "Team",
+      "name": "Customer Reliability"
+    },
+    {
+      "id": "team_customer_success",
+      "type": "Team",
+      "name": "Customer Success"
+    },
+    {
+      "id": "team_identity_platform",
+      "type": "Team",
+      "name": "Identity Platform"
+    },
+    {
+      "id": "team_revenue_platform",
+      "type": "Team",
+      "name": "Revenue Platform"
+    },
+    {
+      "id": "team_reliability_platform",
+      "type": "Team",
+      "name": "Reliability Platform"
+    },
+    {
+      "id": "project_atlas",
+      "type": "Project",
+      "name": "Atlas"
+    },
+    {
+      "id": "system_atlas_portal",
+      "type": "System",
+      "name": "Atlas Customer Portal"
+    },
+    {
+      "id": "system_horizonauth",
+      "type": "System",
+      "name": "HorizonAuth"
+    },
+    {
+      "id": "system_nimbus_billing",
+      "type": "System",
+      "name": "Nimbus Billing"
+    },
+    {
+      "id": "policy_gold_sla_exceptions",
+      "type": "Policy",
+      "name": "Gold SLA Exceptions Policy"
+    },
+    {
+      "id": "policy_log_retention",
+      "type": "Policy",
+      "name": "Authentication Log Retention Policy"
+    },
+    {
+      "id": "incident_27",
+      "type": "Incident",
+      "name": "Incident-27"
+    },
+    {
+      "id": "tier_gold",
+      "type": "CustomerTier",
+      "name": "Gold"
+    },
+    {
+      "id": "tier_platinum",
+      "type": "CustomerTier",
+      "name": "Platinum"
+    },
+    {
+      "id": "doc_gold_policy",
+      "type": "Document",
+      "name": "Gold SLA Exceptions Policy"
+    },
+    {
+      "id": "doc_incident_postmortem",
+      "type": "Document",
+      "name": "Incident-27 Postmortem"
+    },
+    {
+      "id": "doc_retention_policy",
+      "type": "Document",
+      "name": "Authentication Log Retention Policy"
+    }
+  ],
+  "edges": [
+    {
+      "source": "person_jina_kim",
+      "target": "team_customer_reliability",
+      "type": "BELONGS_TO",
+      "provenance": [
+        "c06"
+      ]
+    },
+    {
+      "source": "person_customer_success_director",
+      "target": "team_customer_success",
+      "type": "BELONGS_TO",
+      "provenance": [
+        "c09"
+      ]
+    },
+    {
+      "source": "person_reliability_lead",
+      "target": "team_reliability_platform",
+      "type": "BELONGS_TO",
+      "provenance": [
+        "c09"
+      ]
+    },
+    {
+      "source": "team_identity_platform",
+      "target": "system_horizonauth",
+      "type": "OWNS",
+      "provenance": [
+        "c15"
+      ]
+    },
+    {
+      "source": "team_revenue_platform",
+      "target": "system_nimbus_billing",
+      "type": "OWNS",
+      "provenance": [
+        "c13"
+      ]
+    },
+    {
+      "source": "team_reliability_platform",
+      "target": "policy_log_retention",
+      "type": "HAS_POLICY",
+      "provenance": [
+        "c30"
+      ]
+    },
+    {
+      "source": "project_atlas",
+      "target": "system_atlas_portal",
+      "type": "RELATED_TO",
+      "provenance": [
+        "c01"
+      ]
+    },
+    {
+      "source": "project_atlas",
+      "target": "system_horizonauth",
+      "type": "RELATED_TO",
+      "provenance": [
+        "c02",
+        "c05"
+      ]
+    },
+    {
+      "source": "project_atlas",
+      "target": "policy_gold_sla_exceptions",
+      "type": "HAS_POLICY",
+      "provenance": [
+        "c06",
+        "c08"
+      ]
+    },
+    {
+      "source": "policy_gold_sla_exceptions",
+      "target": "tier_gold",
+      "type": "EXCEPTION_FOR",
+      "provenance": [
+        "c08"
+      ]
+    },
+    {
+      "source": "incident_27",
+      "target": "system_atlas_portal",
+      "type": "AFFECTS",
+      "provenance": [
+        "c11"
+      ]
+    },
+    {
+      "source": "incident_27",
+      "target": "system_horizonauth",
+      "type": "AFFECTS",
+      "provenance": [
+        "c11"
+      ]
+    },
+    {
+      "source": "incident_27",
+      "target": "system_nimbus_billing",
+      "type": "AFFECTS",
+      "provenance": [
+        "c11",
+        "c14"
+      ]
+    },
+    {
+      "source": "tier_platinum",
+      "target": "incident_27",
+      "type": "RELATED_TO",
+      "provenance": [
+        "c10"
+      ]
+    },
+    {
+      "source": "policy_gold_sla_exceptions",
+      "target": "doc_gold_policy",
+      "type": "MENTIONED_IN",
+      "provenance": [
+        "c08",
+        "c09"
+      ]
+    },
+    {
+      "source": "incident_27",
+      "target": "doc_incident_postmortem",
+      "type": "MENTIONED_IN",
+      "provenance": [
+        "c10",
+        "c12"
+      ]
+    },
+    {
+      "source": "policy_log_retention",
+      "target": "doc_retention_policy",
+      "type": "MENTIONED_IN",
+      "provenance": [
+        "c29",
+        "c30"
+      ]
+    },
+    {
+      "source": "policy_log_retention",
+      "target": "incident_27",
+      "type": "RELATED_TO",
+      "provenance": [
+        "c36",
+        "c29"
+      ]
+    }
+  ]
+}

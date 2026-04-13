@@ -1,0 +1,32 @@
+{
+  "title": "Apple 2024 Form 10-K",
+  "source_type": "sec_html",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+  "report_period": "For the fiscal year ended September 28, 2024",
+  "queries": [
+    {
+      "case_id": "vr1",
+      "query": "Which section of the filing explicitly covers cybersecurity?",
+      "expected_item": "ITEM 1C",
+      "teaching_case": "heading-aware chunks should surface the dedicated section quickly"
+    },
+    {
+      "case_id": "vr2",
+      "query": "Where does Apple discuss market risk related to interest rates and foreign exchange rates?",
+      "expected_item": "ITEM 7A",
+      "teaching_case": "structured section metadata helps retrieve the correct finance section"
+    },
+    {
+      "case_id": "vr3",
+      "query": "What macroeconomic conditions could materially adversely affect Apple's business and results of operations?",
+      "expected_item": "ITEM 1A",
+      "teaching_case": "content retrieval should find the actual risk factor text, not a table of contents fragment"
+    },
+    {
+      "case_id": "vr4",
+      "query": "Why are some 2022 comparisons omitted from the management discussion section, and where should the reader look instead?",
+      "expected_item": "ITEM 7",
+      "teaching_case": "a long report often requires keeping nearby sentences together during chunking"
+    }
+  ]
+}

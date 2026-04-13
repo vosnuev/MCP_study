@@ -1,0 +1,68 @@
+{
+  "title": "AI Retriever-Friendly Document Demo",
+  "bad_document": {
+    "doc_id": "bad_doc_01",
+    "title": "portal_policy_notes_final_final_v3",
+    "text": "Atlas migration note maybe gold maybe not, ask CS before sending anything, SLA credit? 7 days notice maybe 2 hour exception if approved, war room 15 min for big incident, retention 30 days but legal maybe 90, owner reliability security both involved, HorizonAuth fail means read only okay but billing action not okay, Northwind asked again, put answer later."
+  },
+  "good_document": {
+    "doc_id": "good_doc_01",
+    "title": "Atlas Change And Incident Reference",
+    "metadata": {
+      "owner": "Customer Reliability",
+      "version": "v1.0",
+      "date": "2026-03-10",
+      "source": "Asteria internal wiki"
+    },
+    "sections": [
+      {
+        "section": "Gold Exception",
+        "text": "Atlas migration weekend은 Gold 고객에 대해 1회성 2시간 SLA 예외를 둘 수 있다. 조건은 7일 전 공지, Customer Success sign-off, rollback plan이다."
+      },
+      {
+        "section": "P1 Playbook",
+        "text": "고객 포털 P1 incident가 선언되면 15분 안에 war room을 열어야 한다. Gold와 Platinum 고객은 30분 안에 첫 상태 업데이트를 받아야 한다."
+      },
+      {
+        "section": "Retention",
+        "text": "기본 로그 보존 기간은 30일이다. P1 incident 또는 Legal, Security 요청이 있으면 90일까지 연장할 수 있다. owner는 Reliability Platform이고 예외 승인 권한은 Security가 가진다."
+      },
+      {
+        "section": "Failover Limit",
+        "text": "HorizonAuth failure 시 Atlas는 read-only 일부 트래픽만 허용할 수 있으며 authenticated billing action은 허용하지 않는다."
+      }
+    ]
+  },
+  "queries": [
+    {
+      "query_id": "dq01",
+      "query": "Gold exception 사전 공지는 며칠 전이어야 해?",
+      "expected_section": "Gold Exception"
+    },
+    {
+      "query_id": "dq02",
+      "query": "P1 portal incident면 몇 분 안에 war room을 열어야 하지?",
+      "expected_section": "P1 Playbook"
+    },
+    {
+      "query_id": "dq03",
+      "query": "로그를 90일로 늘리는 trigger는 뭐야?",
+      "expected_section": "Retention"
+    },
+    {
+      "query_id": "dq04",
+      "query": "보존 정책 owner는 누구야?",
+      "expected_section": "Retention"
+    },
+    {
+      "query_id": "dq05",
+      "query": "인증이 깨졌을 때 billing action은 가능한가?",
+      "expected_section": "Failover Limit"
+    },
+    {
+      "query_id": "dq06",
+      "query": "Northwind가 물어본 SLA credit eligibility랑 관련된 부분은 어디야?",
+      "expected_section": "Gold Exception"
+    }
+  ]
+}
