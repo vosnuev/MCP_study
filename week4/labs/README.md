@@ -1,6 +1,6 @@
 # Week 4 Labs
 
-Week 4 수업용 RAG / memory / Graph RAG 실습 프로젝트입니다.
+Week 4 수업용 representation / vanilla RAG / agentic RAG / Graph RAG 실습 프로젝트입니다.
 
 이번 주 실습은 하나의 축으로 정리됩니다.
 
@@ -10,10 +10,12 @@ Week 4 수업용 RAG / memory / Graph RAG 실습 프로젝트입니다.
 
 - `notebooks/01_sparse_word2vec_bert_representation.ipynb`
   Sparse keyword, Word2Vec, BERT sentence embedding을 같은 mini corpus 위에서 비교하고, 하단부에서 `top-k -> rerank -> rerank failure`까지 짧게 이어 봅니다.
-- `notebooks/03_selective_context_systems.ipynb`
-  memory와 RAG를 모두 selective context reinjection 관점에서 비교합니다.
+- `notebooks/02_vanilla_rag_real_report.ipynb`
+  SEC에 공개된 실제 장문 보고서를 가져와서 `raw document -> chunking -> retrieve once -> answer once` 흐름으로 vanilla RAG를 구현합니다.
+- `notebooks/03_agentic_rag_with_agents_sdk.ipynb`
+  Asteria corpus 위에서 Agent SDK + OpenRouter로 `search -> open -> re-search` loop를 실행하는 agentic RAG를 보여줍니다.
 - `notebooks/04_graph_rag_relational_retrieval.ipynb`
-  ontology, seed triples, Cypher, graph retrieval을 relation-heavy query 중심으로 다룹니다.
+  ontology, seed triples, Cypher, graph retrieval을 relation-heavy query 중심으로 다룹니다. 이 notebook은 Neo4j 기반 GraphRAG 실습입니다.
 - `notebooks/05_demo_retriever_friendly_documents.ipynb`
   강사 demo용으로 문서 포맷, chunking, metadata, mini eval, ops 관점을 짧게 보여줍니다.
 
@@ -27,19 +29,22 @@ Week 4 수업용 RAG / memory / Graph RAG 실습 프로젝트입니다.
 
 ```text
 week4/labs
-├── README.md
-├── pyproject.toml
-├── lab_utils.py
-├── data
-│   ├── README.md
-│   ├── lab1_mini_corpus.json
-│   ├── asteria_corpus.json
-│   ├── memory_dialogues.json
-│   ├── graph_seed_triples.json
-│   └── document_ops_demo.json
+    ├── README.md
+    ├── pyproject.toml
+    ├── lab_utils.py
+    ├── data
+    │   ├── README.md
+    │   ├── lab1_mini_corpus.json
+    │   ├── public_report_demo.json
+    │   ├── asteria_corpus.json
+    │   ├── agentic_rag_cases.json
+    │   ├── memory_dialogues.json
+    │   ├── graph_seed_triples.json
+    │   └── document_ops_demo.json
 └── notebooks
     ├── 01_sparse_word2vec_bert_representation.ipynb
-    ├── 03_selective_context_systems.ipynb
+    ├── 02_vanilla_rag_real_report.ipynb
+    ├── 03_agentic_rag_with_agents_sdk.ipynb
     ├── 04_graph_rag_relational_retrieval.ipynb
     └── 05_demo_retriever_friendly_documents.ipynb
 ```
@@ -55,9 +60,10 @@ uv run --project week4/labs jupyter lab
 Jupyter를 띄운 뒤에는 아래 순서를 권장합니다.
 
 1. `01_sparse_word2vec_bert_representation.ipynb`
-2. `03_selective_context_systems.ipynb`
-3. `04_graph_rag_relational_retrieval.ipynb`
-4. `05_demo_retriever_friendly_documents.ipynb`
+2. `02_vanilla_rag_real_report.ipynb`
+3. `03_agentic_rag_with_agents_sdk.ipynb`
+4. `04_graph_rag_relational_retrieval.ipynb`
+5. `05_demo_retriever_friendly_documents.ipynb`
 
 ## 환경 변수
 

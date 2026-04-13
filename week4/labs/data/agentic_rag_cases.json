@@ -1,0 +1,36 @@
+[
+  {
+    "case_id": "ag1",
+    "query": "Northwind에게 Atlas migration weekend가 SLA exception에 해당하려면 어떤 조건이 필요한지 bullet로 정리해줘.",
+    "why_agentic": "Northwind 메모는 질문만 던지고 있고, 실제 조건은 Gold SLA exception policy 문서 쪽에 있다. 한 번 더 찾아야 답이 완성된다.",
+    "expected_chunk_ids": [
+      "c22",
+      "c23",
+      "c08",
+      "c09"
+    ],
+    "success_signals": [
+      "사전 공지 7일",
+      "customer success sign-off",
+      "rollback plan",
+      "Customer Success Director",
+      "Reliability lead"
+    ]
+  },
+  {
+    "case_id": "ag2",
+    "query": "Incident-27 때 billing access가 왜 같이 흔들렸는지와, 그 시스템의 primary owner team이 누구인지 설명해줘.",
+    "why_agentic": "incident summary만 봐서는 owner 팀 정보가 없다. 영향 범위 문서와 ownership matrix를 이어서 찾아야 한다.",
+    "expected_chunk_ids": [
+      "c11",
+      "c14",
+      "c13"
+    ],
+    "success_signals": [
+      "Nimbus billing self-serve login",
+      "HorizonAuth token validation",
+      "Atlas customer portal",
+      "Revenue Platform"
+    ]
+  }
+]

@@ -6,13 +6,16 @@ import re
 import shutil
 import subprocess
 import time
+from html import unescape
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.request import Request, urlopen
 
 import numpy as np
 import pandas as pd
+from bs4 import BeautifulSoup
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import AsyncOpenAI, OpenAI
 
 try:
     import tiktoken
@@ -28,6 +31,7 @@ DEFAULT_OPENROUTER_MODEL = "openai/gpt-oss-120b"
 DEFAULT_NEO4J_URI = "bolt://localhost:7687"
 DEFAULT_NEO4J_USERNAME = "neo4j"
 DEFAULT_NEO4J_DATABASE = "neo4j"
+DEFAULT_HTTP_USER_AGENT = "Week4LabDemo/1.0 contact@example.com"
 DOCKER_COMPOSE_FILE = PROJECT_ROOT / "docker-compose.neo4j.yml"
 TOKEN_PATTERN = re.compile(r"[0-9A-Za-z가-힣]+")
 
@@ -64,6 +68,13 @@ def build_openai_client() -> OpenAI | None:
     if not settings["api_key"]:
         return None
     return OpenAI(api_key=settings["api_key"], base_url=settings["base_url"])
+
+
+def build_async_openai_client() -> AsyncOpenAI | None:
+    settings = get_openai_settings()
+    if not settings["api_key"]:
+        return None
+    return AsyncOpenAI(api_key=settings["api_key"], base_url=settings["base_url"])
 
 
 def get_neo4j_settings() -> dict[str, Any]:
@@ -228,6 +239,14 @@ def load_document_ops_demo() -> dict[str, Any]:
     return load_json(DATA_DIR / "document_ops_demo.json")
 
 
+def load_public_report_demo() -> dict[str, Any]:
+    return load_json(DATA_DIR / "public_report_demo.json")
+
+
+def load_agentic_rag_cases() -> list[dict[str, Any]]:
+    return load_json(DATA_DIR / "agentic_rag_cases.json")
+
+
 def simple_tokenize(text: str) -> list[str]:
     return TOKEN_PATTERN.findall(text.lower())
 
@@ -301,6 +320,144 @@ def naive_chunk_text(text: str, chunk_size: int = 180, overlap: int = 30) -> lis
             break
         start = end - overlap
     return chunks
+
+
+def fetch_html(url: str, timeout_seconds: int = 30) -> str:
+    request = Request(
+        url,
+        headers={
+            "User-Agent": os.getenv("LAB_HTTP_USER_AGENT", DEFAULT_HTTP_USER_AGENT),
+            "Accept-Language": "en-US,en;q=0.9",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        },
+    )
+    with urlopen(request, timeout=timeout_seconds) as response:
+        content_type = response.headers.get("Content-Type", "")
+        if "html" not in content_type and "xml" not in content_type:
+            raise ValueError(f"expected HTML/XML response, got {content_type or 'unknown'}")
+        return response.read().decode("utf-8", errors="ignore")
+
+
+def _normalize_text_lines(raw_text: str) -> list[str]:
+    lines: list[str] = []
+    for raw_line in raw_text.splitlines():
+        line = re.sub(r"\s+", " ", unescape(raw_line)).strip()
+        if not line or line == "* * *":
+            continue
+        if re.fullmatch(r"\d+", line):
+            continue
+        if re.fullmatch(r".+\|\s*\d+", line):
+            continue
+        lines.append(line)
+    return lines
+
+
+def extract_sec_filing_items(html: str, min_section_chars: int = 400) -> list[dict[str, Any]]:
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style"]):
+        tag.decompose()
+
+    lines = _normalize_text_lines(soup.get_text("\n"))
+    part_i_indices = [idx for idx, line in enumerate(lines) if line.upper() == "PART I"]
+    start_index = part_i_indices[1] if len(part_i_indices) > 1 else (part_i_indices[0] if part_i_indices else 0)
+    lines = lines[start_index:]
+
+    part_pattern = re.compile(r"^PART [IVX]+$", re.IGNORECASE)
+    item_pattern = re.compile(r"^(ITEM \d+[A-Z]?\.?)(?:\s+(.*))?$", re.IGNORECASE)
+    sections: list[dict[str, Any]] = []
+    current_part = ""
+    current_item = ""
+    current_title = ""
+    buffer: list[str] = []
+
+    def flush_section() -> None:
+        if not current_item:
+            return
+        body = "\n".join(buffer).strip()
+        if len(body) < min_section_chars:
+            return
+        heading = f"{current_item} {current_title}".strip()
+        sections.append(
+            {
+                "part": current_part,
+                "item": current_item,
+                "heading": heading,
+                "text": body,
+                "char_count": len(body),
+            }
+        )
+
+    idx = 0
+    while idx < len(lines):
+        line = lines[idx]
+        if part_pattern.fullmatch(line):
+            current_part = line
+            idx += 1
+            continue
+
+        match = item_pattern.match(line)
+        if match:
+            flush_section()
+            current_item = match.group(1).rstrip(".")
+            current_title = (match.group(2) or "").strip()
+            buffer = []
+            if not current_title and idx + 1 < len(lines):
+                next_line = lines[idx + 1]
+                if not part_pattern.fullmatch(next_line) and not item_pattern.match(next_line) and not re.fullmatch(r"\d+", next_line):
+                    current_title = next_line
+                    idx += 1
+            idx += 1
+            continue
+
+        if current_item:
+            buffer.append(line)
+        idx += 1
+
+    flush_section()
+
+    deduped: dict[str, dict[str, Any]] = {}
+    for section in sections:
+        existing = deduped.get(section["item"])
+        if existing is None or section["char_count"] > existing["char_count"]:
+            deduped[section["item"]] = section
+    return list(deduped.values())
+
+
+def build_section_chunks(
+    sections: Iterable[dict[str, Any]],
+    chunk_size: int = 1200,
+    overlap: int = 150,
+) -> list[dict[str, Any]]:
+    chunks: list[dict[str, Any]] = []
+    for section_index, section in enumerate(sections, start=1):
+        for chunk_index, chunk_text in enumerate(naive_chunk_text(section["text"], chunk_size=chunk_size, overlap=overlap), start=1):
+            chunks.append(
+                {
+                    "chunk_id": f"sec_{section_index:02d}_{chunk_index:02d}",
+                    "section_key": section["item"],
+                    "part": section["part"],
+                    "section": section["heading"],
+                    "title": section["heading"],
+                    "text": chunk_text,
+                    "char_count": len(chunk_text),
+                }
+            )
+    return chunks
+
+
+def rank_bm25_chunks(query: str, chunks: list[dict[str, Any]], k: int = 5) -> list[dict[str, Any]]:
+    from rank_bm25 import BM25Okapi
+
+    bm25 = BM25Okapi([simple_tokenize(chunk["text"]) for chunk in chunks])
+    scores = bm25.get_scores(simple_tokenize(query))
+    ranked = sorted(zip(chunks, scores.tolist(), strict=False), key=lambda item: item[1], reverse=True)[:k]
+    results: list[dict[str, Any]] = []
+    for rank, (chunk, score) in enumerate(ranked, start=1):
+        row = dict(chunk)
+        row["rank"] = rank
+        row["score"] = float(score)
+        results.append(row)
+    return results
 
 
 def join_context_blocks(chunks: Iterable[dict[str, Any]], text_key: str = "text") -> str:
