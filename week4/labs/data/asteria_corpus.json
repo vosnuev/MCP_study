@@ -1,0 +1,1099 @@
+{
+  "company": "Asteria Corp",
+  "documents": [
+    {
+      "doc_id": "DOC-ATLAS-CHARTER",
+      "title": "Atlas Project Charter",
+      "doc_type": "project",
+      "owner": "Program Management",
+      "version": "v1.2",
+      "date": "2026-01-15",
+      "sections": [
+        {
+          "section_id": "overview",
+          "heading": "Project Overview",
+          "text": "Atlas 프로젝트는 Asteria 고객 포털을 현대화하고 인증 경로를 통합하는 프로그램이다. 핵심 목표는 로그인 안정성 개선과 셀프서비스 전환율 상승이다.",
+          "tags": [
+            "atlas",
+            "portal",
+            "modernization"
+          ]
+        },
+        {
+          "section_id": "scope",
+          "heading": "Phase 1 Scope",
+          "text": "1단계 범위에는 LegacyID를 HorizonAuth 기반 SSO로 전환하는 작업과 고객 포털 UI 리뉴얼이 포함된다. Atlas 포털은 인증 레이어 교체 없이는 론칭할 수 없다.",
+          "tags": [
+            "sso",
+            "horizonauth",
+            "scope"
+          ]
+        },
+        {
+          "section_id": "risks",
+          "heading": "Primary Risks",
+          "text": "주요 일정 리스크는 LegacyID 토큰 브리지 제거와 HorizonAuth audit logging readiness다. 인증 전환이 지연되면 Atlas 파일럿 일정도 함께 밀린다.",
+          "tags": [
+            "risk",
+            "legacyid",
+            "audit logging"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-ATLAS-MEETING-0203",
+      "title": "Atlas Identity Migration Meeting Notes",
+      "doc_type": "meeting",
+      "owner": "Identity Platform",
+      "version": "v0.9",
+      "date": "2026-02-03",
+      "sections": [
+        {
+          "section_id": "decision",
+          "heading": "Decision",
+          "text": "2월 3일 회의에서 Atlas는 Q2 안에 LegacyID를 종료하고 HorizonAuth로 완전히 전환하기로 결정했다. 단, 인증 감사 로그가 준비되지 않으면 cutover는 연기한다.",
+          "tags": [
+            "decision",
+            "legacyid",
+            "horizonauth"
+          ]
+        },
+        {
+          "section_id": "dependency",
+          "heading": "Dependency",
+          "text": "Atlas rollout은 HorizonAuth audit logging이 tenant 단위로 export되기 전에는 완료될 수 없다. 이 의존성이 현재 일정의 가장 큰 병목이다.",
+          "tags": [
+            "dependency",
+            "audit logging",
+            "bottleneck"
+          ]
+        },
+        {
+          "section_id": "action_items",
+          "heading": "Action Items",
+          "text": "Jina Kim은 Atlas migration weekend가 Gold 고객 SLA 예외 조건에 해당하는지 검토하기로 했다. Reliability lead는 고객 공지 템플릿 초안을 검토한다.",
+          "tags": [
+            "action item",
+            "gold sla",
+            "jina kim"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-GOLD-SLA-POLICY",
+      "title": "Gold SLA Exceptions Policy",
+      "doc_type": "policy",
+      "owner": "Customer Success",
+      "version": "v3.0",
+      "date": "2026-01-28",
+      "sections": [
+        {
+          "section_id": "baseline",
+          "heading": "Gold Baseline",
+          "text": "Gold 고객은 월간 99.9% uptime 목표와 기본 SLA credit 정책을 적용받는다. 일반 점검 공지는 최소 7일 전에 전달해야 한다.",
+          "tags": [
+            "gold",
+            "sla",
+            "baseline"
+          ]
+        },
+        {
+          "section_id": "exception",
+          "heading": "Planned Migration Exception",
+          "text": "Atlas migration weekend처럼 사전에 승인된 계획 점검은 Gold 고객에 대해 1회성 2시간 SLA 예외를 둘 수 있다. 단, 변경 창은 사전 공지 7일, customer success sign-off, rollback plan이 모두 있어야 한다.",
+          "tags": [
+            "gold",
+            "exception",
+            "migration"
+          ]
+        },
+        {
+          "section_id": "approval",
+          "heading": "Approval Chain",
+          "text": "Gold SLA 예외는 Customer Success Director와 Reliability lead의 동시 승인이 필요하다. 승인 없이 등록된 유지보수 창은 예외로 인정되지 않는다.",
+          "tags": [
+            "approval",
+            "director",
+            "reliability"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-INCIDENT-27-POSTMORTEM",
+      "title": "Incident-27 Postmortem",
+      "doc_type": "incident",
+      "owner": "Reliability Platform",
+      "version": "v1.1",
+      "date": "2026-03-04",
+      "sections": [
+        {
+          "section_id": "summary",
+          "heading": "Executive Summary",
+          "text": "Incident-27은 Atlas 고객 포털 로그인 실패를 간헐적으로 유발했고 Gold와 Platinum 고객에게 가장 큰 영향을 줬다. 장애는 약 47분 동안 지속됐다.",
+          "tags": [
+            "incident-27",
+            "login failure",
+            "atlas"
+          ]
+        },
+        {
+          "section_id": "impact",
+          "heading": "Blast Radius",
+          "text": "영향 범위는 Atlas customer portal, HorizonAuth token service, Nimbus billing self-serve login이었다. 인증이 필요한 결제 조회와 프로필 업데이트가 차단됐다.",
+          "tags": [
+            "blast radius",
+            "horizonauth",
+            "nimbus"
+          ]
+        },
+        {
+          "section_id": "root_cause",
+          "heading": "Root Cause",
+          "text": "근본 원인은 HorizonAuth signing key rotation이 불완전하게 끝나면서 만료된 키가 남은 것이다. 일부 리전에서는 새 키 배포가 누락되어 토큰 검증이 실패했다.",
+          "tags": [
+            "root cause",
+            "signing key",
+            "rotation"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-NIMBUS-OWNERSHIP",
+      "title": "Nimbus Billing Ownership Matrix",
+      "doc_type": "system",
+      "owner": "Revenue Platform",
+      "version": "v2.2",
+      "date": "2026-02-19",
+      "sections": [
+        {
+          "section_id": "owners",
+          "heading": "Primary Owners",
+          "text": "Nimbus billing system의 1차 소유 팀은 Revenue Platform이다. 장애 시 2차 escalation 파트너는 Reliability Platform이다.",
+          "tags": [
+            "nimbus",
+            "owner",
+            "revenue platform"
+          ]
+        },
+        {
+          "section_id": "dependencies",
+          "heading": "Critical Dependencies",
+          "text": "Nimbus billing self-serve login은 HorizonAuth token validation과 Atlas customer portal 경로에 의존한다. 인증 계층이 흔들리면 billing access도 함께 흔들린다.",
+          "tags": [
+            "dependency",
+            "horizonauth",
+            "atlas"
+          ]
+        },
+        {
+          "section_id": "incident_roles",
+          "heading": "Incident Roles",
+          "text": "Incident-27 당시 Revenue Platform은 billing health check를 담당했고 Identity Platform은 auth remediation을 맡았다. 역할 분리는 incident command에서 명시되었다.",
+          "tags": [
+            "incident-27",
+            "identity platform",
+            "roles"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-PORTAL-P1-PLAYBOOK",
+      "title": "Customer Portal P1 Playbook",
+      "doc_type": "playbook",
+      "owner": "Reliability Platform",
+      "version": "v4.1",
+      "date": "2026-01-11",
+      "sections": [
+        {
+          "section_id": "war_room",
+          "heading": "War Room",
+          "text": "고객 포털 P1 사고가 선언되면 incident command는 15분 안에 war room을 열어야 한다. 초기 owner와 comms lead는 그 안에서 확정한다.",
+          "tags": [
+            "p1",
+            "war room",
+            "incident command"
+          ]
+        },
+        {
+          "section_id": "comms",
+          "heading": "Customer Communications",
+          "text": "Gold와 Platinum 고객은 사고 시작 후 30분 안에 첫 상태 업데이트를 받아야 한다. 업데이트에는 영향 범위, 다음 확인 시각, 임시 우회로를 포함한다.",
+          "tags": [
+            "customer comms",
+            "gold",
+            "platinum"
+          ]
+        },
+        {
+          "section_id": "failover",
+          "heading": "Failover Limits",
+          "text": "HorizonAuth가 실패하면 Atlas는 read-only 트래픽 일부를 유지할 수 있지만 authenticated billing action은 허용할 수 없다. 결제 관련 self-service는 인증 복구 전까지 중단된다.",
+          "tags": [
+            "failover",
+            "read-only",
+            "billing"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-SECURITY-INVESTIGATION",
+      "title": "Security Investigation Notes for Incident-27",
+      "doc_type": "security",
+      "owner": "Security Ops",
+      "version": "v1.0",
+      "date": "2026-03-05",
+      "sections": [
+        {
+          "section_id": "intrusion",
+          "heading": "Compromise Assessment",
+          "text": "Security investigation 결과 Incident-27 동안 외부 침해 흔적은 발견되지 않았다. 로그인 실패는 signing key rotation 문제로 설명 가능하며 breach evidence는 없다.",
+          "tags": [
+            "security",
+            "breach",
+            "no compromise"
+          ]
+        },
+        {
+          "section_id": "evidence",
+          "heading": "Evidence Collected",
+          "text": "증거로는 token service logs, key rotation audit trail, deployment diff, on-call timeline이 수집되었다. 이 자료는 Legal review에도 참조되었다.",
+          "tags": [
+            "evidence",
+            "audit trail",
+            "legal"
+          ]
+        },
+        {
+          "section_id": "recommendation",
+          "heading": "Recommendations",
+          "text": "권고 사항은 signing key rotation 이중 승인, rotation dry-run 추가, 인증 로그 30일 이상 보존이다. 필요 시 incident 관련 로그는 90일까지 보존 연장할 수 있다.",
+          "tags": [
+            "recommendation",
+            "retention",
+            "dual approval"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-SUPPORT-HANDOFF",
+      "title": "Support Handoff Memo: Northwind",
+      "doc_type": "support",
+      "owner": "Customer Support",
+      "version": "v0.6",
+      "date": "2026-02-21",
+      "sections": [
+        {
+          "section_id": "customer_question",
+          "heading": "Customer Question",
+          "text": "Gold 고객 Northwind는 Atlas migration weekend가 SLA credit eligibility에 어떤 영향을 주는지 물었다. 고객은 planned maintenance와 exception policy 차이를 명확히 알고 싶어 한다.",
+          "tags": [
+            "northwind",
+            "gold",
+            "credit eligibility"
+          ]
+        },
+        {
+          "section_id": "open_task",
+          "heading": "Open Task",
+          "text": "열린 작업은 planned Atlas migration window가 Gold exception에 해당하는지 정책 팀과 확인하는 것이다. 이 확인이 끝나야 고객 답변을 보낼 수 있다.",
+          "tags": [
+            "open task",
+            "policy",
+            "gold exception"
+          ]
+        },
+        {
+          "section_id": "preference",
+          "heading": "Working Preference",
+          "text": "지원팀은 bullet summary 형식과 owner, due date가 분명한 업데이트를 선호한다. 길고 모호한 상태 공유는 재문의로 이어졌다.",
+          "tags": [
+            "preference",
+            "bullet summary",
+            "owner"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-ATLAS-WEEKLY-STATUS",
+      "title": "Atlas Weekly Status Update",
+      "doc_type": "status",
+      "owner": "Program Management",
+      "version": "v1.7",
+      "date": "2026-03-08",
+      "sections": [
+        {
+          "section_id": "timeline",
+          "heading": "Timeline Update",
+          "text": "Atlas pilot 일정은 5월 12일에서 5월 19일로 이동했다. 직접 원인은 HorizonAuth audit logging readiness gate를 통과하지 못한 것이다.",
+          "tags": [
+            "timeline",
+            "pilot",
+            "delay"
+          ]
+        },
+        {
+          "section_id": "blockers",
+          "heading": "Current Blockers",
+          "text": "현재 blocker는 Identity Platform의 audit log export가 tenant filter를 지원하지 않는 점이다. 이 기능이 없으면 규제 감사 기준을 만족할 수 없다.",
+          "tags": [
+            "blocker",
+            "tenant filter",
+            "identity platform"
+          ]
+        },
+        {
+          "section_id": "next_steps",
+          "heading": "Next Steps",
+          "text": "다음 주에는 migration rollback rehearsal과 customer communication template 업데이트를 진행한다. Gold exception 검토 결과가 나와야 공지 문구를 확정할 수 있다.",
+          "tags": [
+            "next steps",
+            "rollback rehearsal",
+            "customer communication"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-LOG-RETENTION-POLICY",
+      "title": "Authentication Log Retention Policy",
+      "doc_type": "policy",
+      "owner": "Reliability Platform",
+      "version": "v2.5",
+      "date": "2026-01-22",
+      "sections": [
+        {
+          "section_id": "baseline",
+          "heading": "Baseline Retention",
+          "text": "인증 로그와 incident 관련 서비스 로그는 기본적으로 30일간 보관한다. 검색 성능을 위해 hot storage 7일, warm storage 23일 정책을 사용한다.",
+          "tags": [
+            "retention",
+            "30 days",
+            "baseline"
+          ]
+        },
+        {
+          "section_id": "incident_exception",
+          "heading": "Incident Exception",
+          "text": "P1 incident나 Legal, Security 보존 요청이 있으면 로그 보존 기간을 90일까지 연장할 수 있다. 연장 사유와 만료 시점은 티켓에 남겨야 한다.",
+          "tags": [
+            "90 days",
+            "exception",
+            "p1"
+          ]
+        },
+        {
+          "section_id": "owner",
+          "heading": "Ownership",
+          "text": "Retention automation의 owner는 Reliability Platform이고 예외 승인 권한은 Security가 가진다. 운영 변경은 두 팀이 함께 검토한다.",
+          "tags": [
+            "owner",
+            "reliability",
+            "security"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-CUSTOMER-TIER-GUIDE",
+      "title": "Customer Tier Guide",
+      "doc_type": "reference",
+      "owner": "Customer Success",
+      "version": "v1.4",
+      "date": "2026-01-09",
+      "sections": [
+        {
+          "section_id": "tiers",
+          "heading": "Tier Definitions",
+          "text": "Asteria의 고객 등급은 Standard, Gold, Platinum으로 나뉜다. 등급은 지원 응답 시간, 상태 공유 방식, SLA 정책에 직접 연결된다.",
+          "tags": [
+            "tier",
+            "standard",
+            "gold"
+          ]
+        },
+        {
+          "section_id": "gold",
+          "heading": "Gold Tier",
+          "text": "Gold 고객은 99.9% uptime 목표, named success manager, planned change 사전 공지를 받는다. 일부 migration window는 별도 exception policy를 참조한다.",
+          "tags": [
+            "gold",
+            "success manager",
+            "planned change"
+          ]
+        },
+        {
+          "section_id": "platinum",
+          "heading": "Platinum Tier",
+          "text": "Platinum 고객은 99.95% 목표와 direct incident bridge invite를 받는다. 주요 사고 시 executive communication cadence도 더 촘촘하다.",
+          "tags": [
+            "platinum",
+            "incident bridge",
+            "executive communication"
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-INCIDENT-27-LEGAL-REVIEW",
+      "title": "Incident-27 Legal Review",
+      "doc_type": "legal",
+      "owner": "Legal",
+      "version": "v0.8",
+      "date": "2026-03-06",
+      "sections": [
+        {
+          "section_id": "notification",
+          "heading": "Notification Decision",
+          "text": "Legal은 Incident-27이 규제 breach notification 요건을 충족하지 않는다고 판단했다. 데이터 노출 증거가 없고 외부 침해 정황도 없었기 때문이다.",
+          "tags": [
+            "legal",
+            "notification",
+            "no data exposure"
+          ]
+        },
+        {
+          "section_id": "evidence",
+          "heading": "Referenced Evidence",
+          "text": "판단 근거로 Security investigation notes와 Incident-27 postmortem evidence가 사용되었다. key rotation audit trail과 deployment diff가 핵심 증거였다.",
+          "tags": [
+            "evidence",
+            "security investigation",
+            "postmortem"
+          ]
+        },
+        {
+          "section_id": "followup",
+          "heading": "Follow-up",
+          "text": "Legal은 signing key rotation 관련 로그를 90일간 보존하라고 요청했다. 해당 follow-up은 log retention policy의 incident exception 조항에 따라 처리한다.",
+          "tags": [
+            "90 days",
+            "follow-up",
+            "retention"
+          ]
+        }
+      ]
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "c01",
+      "doc_id": "DOC-ATLAS-CHARTER",
+      "title": "Atlas Project Charter",
+      "doc_type": "project",
+      "owner": "Program Management",
+      "version": "v1.2",
+      "date": "2026-01-15",
+      "section_id": "overview",
+      "section": "Project Overview",
+      "text": "Atlas 프로젝트는 Asteria 고객 포털을 현대화하고 인증 경로를 통합하는 프로그램이다. 핵심 목표는 로그인 안정성 개선과 셀프서비스 전환율 상승이다.",
+      "tags": [
+        "atlas",
+        "portal",
+        "modernization"
+      ]
+    },
+    {
+      "chunk_id": "c02",
+      "doc_id": "DOC-ATLAS-CHARTER",
+      "title": "Atlas Project Charter",
+      "doc_type": "project",
+      "owner": "Program Management",
+      "version": "v1.2",
+      "date": "2026-01-15",
+      "section_id": "scope",
+      "section": "Phase 1 Scope",
+      "text": "1단계 범위에는 LegacyID를 HorizonAuth 기반 SSO로 전환하는 작업과 고객 포털 UI 리뉴얼이 포함된다. Atlas 포털은 인증 레이어 교체 없이는 론칭할 수 없다.",
+      "tags": [
+        "sso",
+        "horizonauth",
+        "scope"
+      ]
+    },
+    {
+      "chunk_id": "c03",
+      "doc_id": "DOC-ATLAS-CHARTER",
+      "title": "Atlas Project Charter",
+      "doc_type": "project",
+      "owner": "Program Management",
+      "version": "v1.2",
+      "date": "2026-01-15",
+      "section_id": "risks",
+      "section": "Primary Risks",
+      "text": "주요 일정 리스크는 LegacyID 토큰 브리지 제거와 HorizonAuth audit logging readiness다. 인증 전환이 지연되면 Atlas 파일럿 일정도 함께 밀린다.",
+      "tags": [
+        "risk",
+        "legacyid",
+        "audit logging"
+      ]
+    },
+    {
+      "chunk_id": "c04",
+      "doc_id": "DOC-ATLAS-MEETING-0203",
+      "title": "Atlas Identity Migration Meeting Notes",
+      "doc_type": "meeting",
+      "owner": "Identity Platform",
+      "version": "v0.9",
+      "date": "2026-02-03",
+      "section_id": "decision",
+      "section": "Decision",
+      "text": "2월 3일 회의에서 Atlas는 Q2 안에 LegacyID를 종료하고 HorizonAuth로 완전히 전환하기로 결정했다. 단, 인증 감사 로그가 준비되지 않으면 cutover는 연기한다.",
+      "tags": [
+        "decision",
+        "legacyid",
+        "horizonauth"
+      ]
+    },
+    {
+      "chunk_id": "c05",
+      "doc_id": "DOC-ATLAS-MEETING-0203",
+      "title": "Atlas Identity Migration Meeting Notes",
+      "doc_type": "meeting",
+      "owner": "Identity Platform",
+      "version": "v0.9",
+      "date": "2026-02-03",
+      "section_id": "dependency",
+      "section": "Dependency",
+      "text": "Atlas rollout은 HorizonAuth audit logging이 tenant 단위로 export되기 전에는 완료될 수 없다. 이 의존성이 현재 일정의 가장 큰 병목이다.",
+      "tags": [
+        "dependency",
+        "audit logging",
+        "bottleneck"
+      ]
+    },
+    {
+      "chunk_id": "c06",
+      "doc_id": "DOC-ATLAS-MEETING-0203",
+      "title": "Atlas Identity Migration Meeting Notes",
+      "doc_type": "meeting",
+      "owner": "Identity Platform",
+      "version": "v0.9",
+      "date": "2026-02-03",
+      "section_id": "action_items",
+      "section": "Action Items",
+      "text": "Jina Kim은 Atlas migration weekend가 Gold 고객 SLA 예외 조건에 해당하는지 검토하기로 했다. Reliability lead는 고객 공지 템플릿 초안을 검토한다.",
+      "tags": [
+        "action item",
+        "gold sla",
+        "jina kim"
+      ]
+    },
+    {
+      "chunk_id": "c07",
+      "doc_id": "DOC-GOLD-SLA-POLICY",
+      "title": "Gold SLA Exceptions Policy",
+      "doc_type": "policy",
+      "owner": "Customer Success",
+      "version": "v3.0",
+      "date": "2026-01-28",
+      "section_id": "baseline",
+      "section": "Gold Baseline",
+      "text": "Gold 고객은 월간 99.9% uptime 목표와 기본 SLA credit 정책을 적용받는다. 일반 점검 공지는 최소 7일 전에 전달해야 한다.",
+      "tags": [
+        "gold",
+        "sla",
+        "baseline"
+      ]
+    },
+    {
+      "chunk_id": "c08",
+      "doc_id": "DOC-GOLD-SLA-POLICY",
+      "title": "Gold SLA Exceptions Policy",
+      "doc_type": "policy",
+      "owner": "Customer Success",
+      "version": "v3.0",
+      "date": "2026-01-28",
+      "section_id": "exception",
+      "section": "Planned Migration Exception",
+      "text": "Atlas migration weekend처럼 사전에 승인된 계획 점검은 Gold 고객에 대해 1회성 2시간 SLA 예외를 둘 수 있다. 단, 변경 창은 사전 공지 7일, customer success sign-off, rollback plan이 모두 있어야 한다.",
+      "tags": [
+        "gold",
+        "exception",
+        "migration"
+      ]
+    },
+    {
+      "chunk_id": "c09",
+      "doc_id": "DOC-GOLD-SLA-POLICY",
+      "title": "Gold SLA Exceptions Policy",
+      "doc_type": "policy",
+      "owner": "Customer Success",
+      "version": "v3.0",
+      "date": "2026-01-28",
+      "section_id": "approval",
+      "section": "Approval Chain",
+      "text": "Gold SLA 예외는 Customer Success Director와 Reliability lead의 동시 승인이 필요하다. 승인 없이 등록된 유지보수 창은 예외로 인정되지 않는다.",
+      "tags": [
+        "approval",
+        "director",
+        "reliability"
+      ]
+    },
+    {
+      "chunk_id": "c10",
+      "doc_id": "DOC-INCIDENT-27-POSTMORTEM",
+      "title": "Incident-27 Postmortem",
+      "doc_type": "incident",
+      "owner": "Reliability Platform",
+      "version": "v1.1",
+      "date": "2026-03-04",
+      "section_id": "summary",
+      "section": "Executive Summary",
+      "text": "Incident-27은 Atlas 고객 포털 로그인 실패를 간헐적으로 유발했고 Gold와 Platinum 고객에게 가장 큰 영향을 줬다. 장애는 약 47분 동안 지속됐다.",
+      "tags": [
+        "incident-27",
+        "login failure",
+        "atlas"
+      ]
+    },
+    {
+      "chunk_id": "c11",
+      "doc_id": "DOC-INCIDENT-27-POSTMORTEM",
+      "title": "Incident-27 Postmortem",
+      "doc_type": "incident",
+      "owner": "Reliability Platform",
+      "version": "v1.1",
+      "date": "2026-03-04",
+      "section_id": "impact",
+      "section": "Blast Radius",
+      "text": "영향 범위는 Atlas customer portal, HorizonAuth token service, Nimbus billing self-serve login이었다. 인증이 필요한 결제 조회와 프로필 업데이트가 차단됐다.",
+      "tags": [
+        "blast radius",
+        "horizonauth",
+        "nimbus"
+      ]
+    },
+    {
+      "chunk_id": "c12",
+      "doc_id": "DOC-INCIDENT-27-POSTMORTEM",
+      "title": "Incident-27 Postmortem",
+      "doc_type": "incident",
+      "owner": "Reliability Platform",
+      "version": "v1.1",
+      "date": "2026-03-04",
+      "section_id": "root_cause",
+      "section": "Root Cause",
+      "text": "근본 원인은 HorizonAuth signing key rotation이 불완전하게 끝나면서 만료된 키가 남은 것이다. 일부 리전에서는 새 키 배포가 누락되어 토큰 검증이 실패했다.",
+      "tags": [
+        "root cause",
+        "signing key",
+        "rotation"
+      ]
+    },
+    {
+      "chunk_id": "c13",
+      "doc_id": "DOC-NIMBUS-OWNERSHIP",
+      "title": "Nimbus Billing Ownership Matrix",
+      "doc_type": "system",
+      "owner": "Revenue Platform",
+      "version": "v2.2",
+      "date": "2026-02-19",
+      "section_id": "owners",
+      "section": "Primary Owners",
+      "text": "Nimbus billing system의 1차 소유 팀은 Revenue Platform이다. 장애 시 2차 escalation 파트너는 Reliability Platform이다.",
+      "tags": [
+        "nimbus",
+        "owner",
+        "revenue platform"
+      ]
+    },
+    {
+      "chunk_id": "c14",
+      "doc_id": "DOC-NIMBUS-OWNERSHIP",
+      "title": "Nimbus Billing Ownership Matrix",
+      "doc_type": "system",
+      "owner": "Revenue Platform",
+      "version": "v2.2",
+      "date": "2026-02-19",
+      "section_id": "dependencies",
+      "section": "Critical Dependencies",
+      "text": "Nimbus billing self-serve login은 HorizonAuth token validation과 Atlas customer portal 경로에 의존한다. 인증 계층이 흔들리면 billing access도 함께 흔들린다.",
+      "tags": [
+        "dependency",
+        "horizonauth",
+        "atlas"
+      ]
+    },
+    {
+      "chunk_id": "c15",
+      "doc_id": "DOC-NIMBUS-OWNERSHIP",
+      "title": "Nimbus Billing Ownership Matrix",
+      "doc_type": "system",
+      "owner": "Revenue Platform",
+      "version": "v2.2",
+      "date": "2026-02-19",
+      "section_id": "incident_roles",
+      "section": "Incident Roles",
+      "text": "Incident-27 당시 Revenue Platform은 billing health check를 담당했고 Identity Platform은 auth remediation을 맡았다. 역할 분리는 incident command에서 명시되었다.",
+      "tags": [
+        "incident-27",
+        "identity platform",
+        "roles"
+      ]
+    },
+    {
+      "chunk_id": "c16",
+      "doc_id": "DOC-PORTAL-P1-PLAYBOOK",
+      "title": "Customer Portal P1 Playbook",
+      "doc_type": "playbook",
+      "owner": "Reliability Platform",
+      "version": "v4.1",
+      "date": "2026-01-11",
+      "section_id": "war_room",
+      "section": "War Room",
+      "text": "고객 포털 P1 사고가 선언되면 incident command는 15분 안에 war room을 열어야 한다. 초기 owner와 comms lead는 그 안에서 확정한다.",
+      "tags": [
+        "p1",
+        "war room",
+        "incident command"
+      ]
+    },
+    {
+      "chunk_id": "c17",
+      "doc_id": "DOC-PORTAL-P1-PLAYBOOK",
+      "title": "Customer Portal P1 Playbook",
+      "doc_type": "playbook",
+      "owner": "Reliability Platform",
+      "version": "v4.1",
+      "date": "2026-01-11",
+      "section_id": "comms",
+      "section": "Customer Communications",
+      "text": "Gold와 Platinum 고객은 사고 시작 후 30분 안에 첫 상태 업데이트를 받아야 한다. 업데이트에는 영향 범위, 다음 확인 시각, 임시 우회로를 포함한다.",
+      "tags": [
+        "customer comms",
+        "gold",
+        "platinum"
+      ]
+    },
+    {
+      "chunk_id": "c18",
+      "doc_id": "DOC-PORTAL-P1-PLAYBOOK",
+      "title": "Customer Portal P1 Playbook",
+      "doc_type": "playbook",
+      "owner": "Reliability Platform",
+      "version": "v4.1",
+      "date": "2026-01-11",
+      "section_id": "failover",
+      "section": "Failover Limits",
+      "text": "HorizonAuth가 실패하면 Atlas는 read-only 트래픽 일부를 유지할 수 있지만 authenticated billing action은 허용할 수 없다. 결제 관련 self-service는 인증 복구 전까지 중단된다.",
+      "tags": [
+        "failover",
+        "read-only",
+        "billing"
+      ]
+    },
+    {
+      "chunk_id": "c19",
+      "doc_id": "DOC-SECURITY-INVESTIGATION",
+      "title": "Security Investigation Notes for Incident-27",
+      "doc_type": "security",
+      "owner": "Security Ops",
+      "version": "v1.0",
+      "date": "2026-03-05",
+      "section_id": "intrusion",
+      "section": "Compromise Assessment",
+      "text": "Security investigation 결과 Incident-27 동안 외부 침해 흔적은 발견되지 않았다. 로그인 실패는 signing key rotation 문제로 설명 가능하며 breach evidence는 없다.",
+      "tags": [
+        "security",
+        "breach",
+        "no compromise"
+      ]
+    },
+    {
+      "chunk_id": "c20",
+      "doc_id": "DOC-SECURITY-INVESTIGATION",
+      "title": "Security Investigation Notes for Incident-27",
+      "doc_type": "security",
+      "owner": "Security Ops",
+      "version": "v1.0",
+      "date": "2026-03-05",
+      "section_id": "evidence",
+      "section": "Evidence Collected",
+      "text": "증거로는 token service logs, key rotation audit trail, deployment diff, on-call timeline이 수집되었다. 이 자료는 Legal review에도 참조되었다.",
+      "tags": [
+        "evidence",
+        "audit trail",
+        "legal"
+      ]
+    },
+    {
+      "chunk_id": "c21",
+      "doc_id": "DOC-SECURITY-INVESTIGATION",
+      "title": "Security Investigation Notes for Incident-27",
+      "doc_type": "security",
+      "owner": "Security Ops",
+      "version": "v1.0",
+      "date": "2026-03-05",
+      "section_id": "recommendation",
+      "section": "Recommendations",
+      "text": "권고 사항은 signing key rotation 이중 승인, rotation dry-run 추가, 인증 로그 30일 이상 보존이다. 필요 시 incident 관련 로그는 90일까지 보존 연장할 수 있다.",
+      "tags": [
+        "recommendation",
+        "retention",
+        "dual approval"
+      ]
+    },
+    {
+      "chunk_id": "c22",
+      "doc_id": "DOC-SUPPORT-HANDOFF",
+      "title": "Support Handoff Memo: Northwind",
+      "doc_type": "support",
+      "owner": "Customer Support",
+      "version": "v0.6",
+      "date": "2026-02-21",
+      "section_id": "customer_question",
+      "section": "Customer Question",
+      "text": "Gold 고객 Northwind는 Atlas migration weekend가 SLA credit eligibility에 어떤 영향을 주는지 물었다. 고객은 planned maintenance와 exception policy 차이를 명확히 알고 싶어 한다.",
+      "tags": [
+        "northwind",
+        "gold",
+        "credit eligibility"
+      ]
+    },
+    {
+      "chunk_id": "c23",
+      "doc_id": "DOC-SUPPORT-HANDOFF",
+      "title": "Support Handoff Memo: Northwind",
+      "doc_type": "support",
+      "owner": "Customer Support",
+      "version": "v0.6",
+      "date": "2026-02-21",
+      "section_id": "open_task",
+      "section": "Open Task",
+      "text": "열린 작업은 planned Atlas migration window가 Gold exception에 해당하는지 정책 팀과 확인하는 것이다. 이 확인이 끝나야 고객 답변을 보낼 수 있다.",
+      "tags": [
+        "open task",
+        "policy",
+        "gold exception"
+      ]
+    },
+    {
+      "chunk_id": "c24",
+      "doc_id": "DOC-SUPPORT-HANDOFF",
+      "title": "Support Handoff Memo: Northwind",
+      "doc_type": "support",
+      "owner": "Customer Support",
+      "version": "v0.6",
+      "date": "2026-02-21",
+      "section_id": "preference",
+      "section": "Working Preference",
+      "text": "지원팀은 bullet summary 형식과 owner, due date가 분명한 업데이트를 선호한다. 길고 모호한 상태 공유는 재문의로 이어졌다.",
+      "tags": [
+        "preference",
+        "bullet summary",
+        "owner"
+      ]
+    },
+    {
+      "chunk_id": "c25",
+      "doc_id": "DOC-ATLAS-WEEKLY-STATUS",
+      "title": "Atlas Weekly Status Update",
+      "doc_type": "status",
+      "owner": "Program Management",
+      "version": "v1.7",
+      "date": "2026-03-08",
+      "section_id": "timeline",
+      "section": "Timeline Update",
+      "text": "Atlas pilot 일정은 5월 12일에서 5월 19일로 이동했다. 직접 원인은 HorizonAuth audit logging readiness gate를 통과하지 못한 것이다.",
+      "tags": [
+        "timeline",
+        "pilot",
+        "delay"
+      ]
+    },
+    {
+      "chunk_id": "c26",
+      "doc_id": "DOC-ATLAS-WEEKLY-STATUS",
+      "title": "Atlas Weekly Status Update",
+      "doc_type": "status",
+      "owner": "Program Management",
+      "version": "v1.7",
+      "date": "2026-03-08",
+      "section_id": "blockers",
+      "section": "Current Blockers",
+      "text": "현재 blocker는 Identity Platform의 audit log export가 tenant filter를 지원하지 않는 점이다. 이 기능이 없으면 규제 감사 기준을 만족할 수 없다.",
+      "tags": [
+        "blocker",
+        "tenant filter",
+        "identity platform"
+      ]
+    },
+    {
+      "chunk_id": "c27",
+      "doc_id": "DOC-ATLAS-WEEKLY-STATUS",
+      "title": "Atlas Weekly Status Update",
+      "doc_type": "status",
+      "owner": "Program Management",
+      "version": "v1.7",
+      "date": "2026-03-08",
+      "section_id": "next_steps",
+      "section": "Next Steps",
+      "text": "다음 주에는 migration rollback rehearsal과 customer communication template 업데이트를 진행한다. Gold exception 검토 결과가 나와야 공지 문구를 확정할 수 있다.",
+      "tags": [
+        "next steps",
+        "rollback rehearsal",
+        "customer communication"
+      ]
+    },
+    {
+      "chunk_id": "c28",
+      "doc_id": "DOC-LOG-RETENTION-POLICY",
+      "title": "Authentication Log Retention Policy",
+      "doc_type": "policy",
+      "owner": "Reliability Platform",
+      "version": "v2.5",
+      "date": "2026-01-22",
+      "section_id": "baseline",
+      "section": "Baseline Retention",
+      "text": "인증 로그와 incident 관련 서비스 로그는 기본적으로 30일간 보관한다. 검색 성능을 위해 hot storage 7일, warm storage 23일 정책을 사용한다.",
+      "tags": [
+        "retention",
+        "30 days",
+        "baseline"
+      ]
+    },
+    {
+      "chunk_id": "c29",
+      "doc_id": "DOC-LOG-RETENTION-POLICY",
+      "title": "Authentication Log Retention Policy",
+      "doc_type": "policy",
+      "owner": "Reliability Platform",
+      "version": "v2.5",
+      "date": "2026-01-22",
+      "section_id": "incident_exception",
+      "section": "Incident Exception",
+      "text": "P1 incident나 Legal, Security 보존 요청이 있으면 로그 보존 기간을 90일까지 연장할 수 있다. 연장 사유와 만료 시점은 티켓에 남겨야 한다.",
+      "tags": [
+        "90 days",
+        "exception",
+        "p1"
+      ]
+    },
+    {
+      "chunk_id": "c30",
+      "doc_id": "DOC-LOG-RETENTION-POLICY",
+      "title": "Authentication Log Retention Policy",
+      "doc_type": "policy",
+      "owner": "Reliability Platform",
+      "version": "v2.5",
+      "date": "2026-01-22",
+      "section_id": "owner",
+      "section": "Ownership",
+      "text": "Retention automation의 owner는 Reliability Platform이고 예외 승인 권한은 Security가 가진다. 운영 변경은 두 팀이 함께 검토한다.",
+      "tags": [
+        "owner",
+        "reliability",
+        "security"
+      ]
+    },
+    {
+      "chunk_id": "c31",
+      "doc_id": "DOC-CUSTOMER-TIER-GUIDE",
+      "title": "Customer Tier Guide",
+      "doc_type": "reference",
+      "owner": "Customer Success",
+      "version": "v1.4",
+      "date": "2026-01-09",
+      "section_id": "tiers",
+      "section": "Tier Definitions",
+      "text": "Asteria의 고객 등급은 Standard, Gold, Platinum으로 나뉜다. 등급은 지원 응답 시간, 상태 공유 방식, SLA 정책에 직접 연결된다.",
+      "tags": [
+        "tier",
+        "standard",
+        "gold"
+      ]
+    },
+    {
+      "chunk_id": "c32",
+      "doc_id": "DOC-CUSTOMER-TIER-GUIDE",
+      "title": "Customer Tier Guide",
+      "doc_type": "reference",
+      "owner": "Customer Success",
+      "version": "v1.4",
+      "date": "2026-01-09",
+      "section_id": "gold",
+      "section": "Gold Tier",
+      "text": "Gold 고객은 99.9% uptime 목표, named success manager, planned change 사전 공지를 받는다. 일부 migration window는 별도 exception policy를 참조한다.",
+      "tags": [
+        "gold",
+        "success manager",
+        "planned change"
+      ]
+    },
+    {
+      "chunk_id": "c33",
+      "doc_id": "DOC-CUSTOMER-TIER-GUIDE",
+      "title": "Customer Tier Guide",
+      "doc_type": "reference",
+      "owner": "Customer Success",
+      "version": "v1.4",
+      "date": "2026-01-09",
+      "section_id": "platinum",
+      "section": "Platinum Tier",
+      "text": "Platinum 고객은 99.95% 목표와 direct incident bridge invite를 받는다. 주요 사고 시 executive communication cadence도 더 촘촘하다.",
+      "tags": [
+        "platinum",
+        "incident bridge",
+        "executive communication"
+      ]
+    },
+    {
+      "chunk_id": "c34",
+      "doc_id": "DOC-INCIDENT-27-LEGAL-REVIEW",
+      "title": "Incident-27 Legal Review",
+      "doc_type": "legal",
+      "owner": "Legal",
+      "version": "v0.8",
+      "date": "2026-03-06",
+      "section_id": "notification",
+      "section": "Notification Decision",
+      "text": "Legal은 Incident-27이 규제 breach notification 요건을 충족하지 않는다고 판단했다. 데이터 노출 증거가 없고 외부 침해 정황도 없었기 때문이다.",
+      "tags": [
+        "legal",
+        "notification",
+        "no data exposure"
+      ]
+    },
+    {
+      "chunk_id": "c35",
+      "doc_id": "DOC-INCIDENT-27-LEGAL-REVIEW",
+      "title": "Incident-27 Legal Review",
+      "doc_type": "legal",
+      "owner": "Legal",
+      "version": "v0.8",
+      "date": "2026-03-06",
+      "section_id": "evidence",
+      "section": "Referenced Evidence",
+      "text": "판단 근거로 Security investigation notes와 Incident-27 postmortem evidence가 사용되었다. key rotation audit trail과 deployment diff가 핵심 증거였다.",
+      "tags": [
+        "evidence",
+        "security investigation",
+        "postmortem"
+      ]
+    },
+    {
+      "chunk_id": "c36",
+      "doc_id": "DOC-INCIDENT-27-LEGAL-REVIEW",
+      "title": "Incident-27 Legal Review",
+      "doc_type": "legal",
+      "owner": "Legal",
+      "version": "v0.8",
+      "date": "2026-03-06",
+      "section_id": "followup",
+      "section": "Follow-up",
+      "text": "Legal은 signing key rotation 관련 로그를 90일간 보존하라고 요청했다. 해당 follow-up은 log retention policy의 incident exception 조항에 따라 처리한다.",
+      "tags": [
+        "90 days",
+        "follow-up",
+        "retention"
+      ]
+    }
+  ]
+}

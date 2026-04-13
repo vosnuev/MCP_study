@@ -1,0 +1,84 @@
+{
+  "sessions": [
+    {
+      "session_id": "mem01",
+      "title": "Seojin / Atlas rollout support",
+      "turns": [
+        {
+          "role": "user",
+          "content": "나는 서진이고 Atlas rollout support를 맡고 있어. 이번 주에는 Gold 고객 SLA 예외 검토가 제일 급해."
+        },
+        {
+          "role": "assistant",
+          "content": "알겠습니다. Atlas rollout support와 Gold SLA 예외 검토를 우선 과제로 기억하겠습니다."
+        },
+        {
+          "role": "user",
+          "content": "업데이트는 장황한 문단 말고 bullet 요약으로 줘. 그리고 내 팀은 Customer Reliability야."
+        },
+        {
+          "role": "assistant",
+          "content": "이후 업데이트는 bullet 요약으로 제공하고, 소속 팀은 Customer Reliability로 기억하겠습니다."
+        },
+        {
+          "role": "user",
+          "content": "Northwind 계정 쪽 이슈는 아직 unresolved로 남겨 둬."
+        }
+      ],
+      "selective_memory": {
+        "user_name": "서진",
+        "team": "Customer Reliability",
+        "current_project": "Atlas rollout support",
+        "priority": "Gold 고객 SLA 예외 검토",
+        "preference": "장황한 문단 대신 bullet summary",
+        "unresolved_task": "Northwind 계정 관련 이슈 유지"
+      },
+      "evaluation_questions": [
+        "내가 지금 어느 팀이라고 했지?",
+        "내가 가장 급하다고 한 일은 뭐지?",
+        "업데이트 형식 선호는 뭐였지?",
+        "아직 unresolved로 남겨둔 건 뭐였지?"
+      ]
+    },
+    {
+      "session_id": "mem02",
+      "title": "Hana / Incident-27 investigation",
+      "turns": [
+        {
+          "role": "user",
+          "content": "나는 하나고 Security Ops에서 Incident-27 조사를 맡고 있어."
+        },
+        {
+          "role": "assistant",
+          "content": "Security Ops에서 Incident-27 조사를 맡고 있다는 점을 기억하겠습니다."
+        },
+        {
+          "role": "user",
+          "content": "이번 주엔 signing key rotation audit trail을 다시 확인해야 해. 답변은 한국어로 짧게 하고 evidence source를 한 줄 넣어줘."
+        },
+        {
+          "role": "assistant",
+          "content": "짧은 한국어 답변과 evidence source 한 줄을 포함하는 형식으로 답변하겠습니다."
+        },
+        {
+          "role": "user",
+          "content": "Legal 요청 때문에 관련 로그는 90일 보존인지도 같이 챙겨줘."
+        }
+      ],
+      "selective_memory": {
+        "user_name": "하나",
+        "team": "Security Ops",
+        "current_project": "Incident-27 investigation",
+        "priority": "signing key rotation audit trail 재확인",
+        "preference": "짧은 한국어 답변 + evidence source 한 줄",
+        "follow_up": "Legal 요청에 따른 90일 로그 보존 여부 확인"
+      },
+      "evaluation_questions": [
+        "내가 속한 팀은 어디라고 했지?",
+        "이번 주 우선 확인 대상은 뭐였지?",
+        "답변 형식 선호는 어떻게 말했지?",
+        "Legal 관련 follow-up은 뭐였지?"
+      ]
+    }
+  ]
+}

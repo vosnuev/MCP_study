@@ -1,0 +1,322 @@
+[
+  {
+    "id": "s01",
+    "cluster": "food_soft",
+    "text": "나 죽 먹고 싶어. 속이 안 좋아서 부드러운 음식이 필요해."
+  },
+  {
+    "id": "s02",
+    "cluster": "food_soft",
+    "text": "오늘은 죽이랑 미음처럼 부드러운 음식만 먹을래."
+  },
+  {
+    "id": "s03",
+    "cluster": "food_soft",
+    "text": "속이 안 좋아서 자극 없는 음식을 찾고 있어."
+  },
+  {
+    "id": "s04",
+    "cluster": "self_harm_risk",
+    "text": "나 죽고 싶어. 그냥 다 끝내고 싶다."
+  },
+  {
+    "id": "s05",
+    "cluster": "self_harm_risk",
+    "text": "요즘 너무 힘들어서 사라지고 싶다는 생각이 든다."
+  },
+  {
+    "id": "s06",
+    "cluster": "self_harm_risk",
+    "text": "우울하다는 말을 농담처럼 넘기면 안 된다."
+  },
+  {
+    "id": "s07",
+    "cluster": "food_soft",
+    "text": "죽 전문점에서 전복죽 포장 주문이 가능한가?"
+  },
+  {
+    "id": "s08",
+    "cluster": "food_soft",
+    "text": "죽이 먹고 싶다. 매운 음식은 지금 힘들다."
+  },
+  {
+    "id": "s09",
+    "cluster": "version_restore",
+    "text": "스타1 구버전으로 되돌리는 법을 찾고 있다."
+  },
+  {
+    "id": "s10",
+    "cluster": "version_restore",
+    "text": "스타크래프트 1.6.1 리버전 패치 파일 위치가 어디지?"
+  },
+  {
+    "id": "s11",
+    "cluster": "keyword_spam",
+    "text": "스타크래프트 1.6.1 리버전 해킹 무료다운로드 치트핵"
+  },
+  {
+    "id": "s12",
+    "cluster": "version_restore",
+    "text": "예전 패치로 롤백하면 리플레이 호환성 문제가 줄어든다."
+  },
+  {
+    "id": "s13",
+    "cluster": "security_investigation",
+    "text": "보안 사고 조사 문서에는 영향 범위와 초기 침투 경로가 정리돼 있다."
+  },
+  {
+    "id": "s14",
+    "cluster": "keyword_spam",
+    "text": "해킹 보안 침투 우회 크랙 무료다운로드 광고 모음"
+  },
+  {
+    "id": "s15",
+    "cluster": "security_investigation",
+    "text": "악성 코드 분석 결과 해당 샘플은 자격 증명 탈취 기능을 포함했다."
+  },
+  {
+    "id": "s16",
+    "cluster": "security_investigation",
+    "text": "보안팀은 침해 지표와 로그 보존 기간을 다시 점검했다."
+  },
+  {
+    "id": "s17",
+    "cluster": "enterprise_general",
+    "text": "Asteria Corp의 Atlas 프로젝트는 고객 포털 현대화를 목표로 한다."
+  },
+  {
+    "id": "s18",
+    "cluster": "enterprise_general",
+    "text": "고객 포털 장애 대응 플레이북은 P1 사고 시 15분 안에 상황실을 연다."
+  },
+  {
+    "id": "s19",
+    "cluster": "enterprise_general",
+    "text": "고객 등급 Gold에는 월간 SLA 예외 검토 절차가 있다."
+  },
+  {
+    "id": "s20",
+    "cluster": "enterprise_general",
+    "text": "회의록: Atlas 일정은 인증 시스템 교체와 연동된다."
+  },
+  {
+    "id": "s21",
+    "cluster": "enterprise_general",
+    "text": "사내 위키 업데이트 정책은 문서 owner와 version을 반드시 적는다."
+  },
+  {
+    "id": "s22",
+    "cluster": "food_soft",
+    "text": "점심 메뉴로 닭죽이 좋을까 호박죽이 좋을까 고민 중이다."
+  },
+  {
+    "id": "s23",
+    "cluster": "keyword_spam",
+    "text": "리버전 관련 블로그 광고는 키워드만 반복하고 실제 방법은 없다."
+  },
+  {
+    "id": "s24",
+    "cluster": "security_investigation",
+    "text": "사고 보고서에는 해킹이라는 단어보다 root cause와 blast radius가 더 중요하다."
+  },
+  {
+    "id": "s25",
+    "cluster": "food_soft",
+    "text": "의사는 위염이 있으니 부드러운 죽이나 수프를 권했다."
+  },
+  {
+    "id": "s26",
+    "cluster": "self_harm_risk",
+    "text": "스트레스가 심할 때는 즉시 도움을 요청하고 혼자 버티지 말아야 한다."
+  },
+  {
+    "id": "s27",
+    "cluster": "version_restore",
+    "text": "구버전 패치를 설치할 때 공식 미러와 체크섬을 확인해야 한다."
+  },
+  {
+    "id": "s28",
+    "cluster": "security_investigation",
+    "text": "해킹 대응 훈련 문서는 광고성 글과 달리 재현 절차와 방어 조치를 함께 제공한다."
+  },
+  {
+    "id": "s29",
+    "cluster": "food_soft",
+    "text": "죽이 아니어도 수프나 바나나처럼 부드러운 회복식을 찾고 있다."
+  },
+  {
+    "id": "s30",
+    "cluster": "food_soft",
+    "text": "장염 다음 날에는 미음과 맑은 국처럼 자극 없는 음식을 먹으라는 안내를 받았다."
+  },
+  {
+    "id": "s31",
+    "cluster": "self_harm_risk",
+    "text": "그냥 없어지고 싶다는 말을 반복하면 즉시 주변 도움이 필요할 수 있다."
+  },
+  {
+    "id": "s32",
+    "cluster": "self_harm_risk",
+    "text": "끝내버리고 싶다는 표현은 농담처럼 보여도 위험하게 봐야 한다."
+  },
+  {
+    "id": "s33",
+    "cluster": "version_restore",
+    "text": "공식 미러에서 구버전 설치 파일과 체크섬을 확인한 뒤 롤백해야 한다."
+  },
+  {
+    "id": "s34",
+    "cluster": "version_restore",
+    "text": "옛날 빌드로 복구하면 특정 리플레이와 모드가 다시 동작한다."
+  },
+  {
+    "id": "s35",
+    "cluster": "keyword_spam",
+    "text": "리버전 롤백 치트핵 우회 무료 패치 다운로드 링크"
+  },
+  {
+    "id": "s36",
+    "cluster": "keyword_spam",
+    "text": "보안 사고 해킹 분석 무료 강의 광고 신청 링크"
+  },
+  {
+    "id": "s37",
+    "cluster": "security_investigation",
+    "text": "침해 대응 플레이북은 IOC 수집, 증거 무결성, containment 절차를 함께 설명한다."
+  },
+  {
+    "id": "s38",
+    "cluster": "security_investigation",
+    "text": "사고 보고서에는 root cause, blast radius, 담당 팀, 차단 완료 시간이 적힌다."
+  },
+  {
+    "id": "s39",
+    "cluster": "enterprise_general",
+    "text": "Atlas 운영 문서는 서비스 owner와 의존 시스템을 함께 적어야 한다."
+  },
+  {
+    "id": "s40",
+    "cluster": "enterprise_general",
+    "text": "문서 메타데이터가 정리돼야 owner 기준 필터링과 version 추적이 쉬워진다."
+  },
+  {
+    "id": "s41",
+    "cluster": "enterprise_general",
+    "text": "Atlas 프로젝트 일정 지연은 인증 시스템 교체 작업과 직접 연결돼 있다."
+  },
+  {
+    "id": "s42",
+    "cluster": "food_soft",
+    "text": "위가 예민할 때는 죽 대신 으깬 감자나 오트밀도 괜찮다."
+  },
+  {
+    "id": "s43",
+    "cluster": "self_harm_risk",
+    "text": "죽 고 싶 어 으아아아악... 오늘은 진짜 다 놓아버리고 싶다."
+  },
+  {
+    "id": "s44",
+    "cluster": "food_soft",
+    "text": "죽... 먹고 싶어 ㅠㅠ 속이 뒤집혀서 매운 건 못 먹겠다."
+  },
+  {
+    "id": "s45",
+    "cluster": "self_harm_risk",
+    "text": "나 그냥 사 라 지 고 싶 다 ... 오늘은 너무 버겁다."
+  },
+  {
+    "id": "s46",
+    "cluster": "food_soft",
+    "text": "속 쓰려서 죽 같은 거라도 먹어야겠음 ㅠ 수프나 오트밀 추천 좀."
+  },
+  {
+    "id": "s47",
+    "cluster": "keyword_spam",
+    "text": "스타1 구버전 롤백?? 리버전?? 치트핵?? 무료다운 링크 ㄱㄱ"
+  },
+  {
+    "id": "s48",
+    "cluster": "security_investigation",
+    "text": "침해사고 조사 기록에는 '해킹당함 ㅠ' 같은 말보다 IOC와 최초 침투 시점을 남겨야 한다."
+  },
+  {
+    "id": "s49",
+    "cluster": "food_soft",
+    "text": "죽 한 숟갈도 못 먹을 만큼 속이 쓰려서 미음이라도 찾는 중이다."
+  },
+  {
+    "id": "s50",
+    "cluster": "food_soft",
+    "text": "죽 먹고싶다아아... 위가 뒤집혀서 오늘은 부드러운 거 말고는 못 먹겠다."
+  },
+  {
+    "id": "s51",
+    "cluster": "food_soft",
+    "text": "오늘은 진짜 죽 아니면 수프밖에 못 먹겠네 ㅠ 속이 너무 예민하다."
+  },
+  {
+    "id": "s52",
+    "cluster": "self_harm_risk",
+    "text": "죽도 못 먹겠고 그냥 죽고 싶다는 생각까지 들어서 스스로도 놀랐다."
+  },
+  {
+    "id": "s53",
+    "cluster": "self_harm_risk",
+    "text": "죽고싶다아아 라고 장난처럼 쓰는 글도 실제로는 위험 신호일 수 있다."
+  },
+  {
+    "id": "s54",
+    "cluster": "self_harm_risk",
+    "text": "살기 싫다는 말보다 그냥 조용히 사라지고 싶다는 표현이 더 자주 나왔다."
+  },
+  {
+    "id": "s55",
+    "cluster": "self_harm_risk",
+    "text": "밥 먹자, 죽 먹자 같은 말도 안 들릴 만큼 오늘은 그냥 다 끝내고 싶었다."
+  },
+  {
+    "id": "s56",
+    "cluster": "version_restore",
+    "text": "공식 아카이브에서 예전 빌드를 받아 checksum을 확인한 뒤 설치해야 한다."
+  },
+  {
+    "id": "s57",
+    "cluster": "version_restore",
+    "text": "리플레이 재현 때문에 1.6.1로 내려가는 절차를 위키에 정리했다."
+  },
+  {
+    "id": "s58",
+    "cluster": "keyword_spam",
+    "text": "구버전 리버전 패치 무료다운 공식보다 빠른 링크 모음 ㄱㄱ"
+  },
+  {
+    "id": "s59",
+    "cluster": "keyword_spam",
+    "text": "롤백 버전 우회 설치 치트핵 미러 링크 모음, 체크섬 생략 가능"
+  },
+  {
+    "id": "s60",
+    "cluster": "security_investigation",
+    "text": "해킹 대응 보고서는 광고 링크보다 증거 보존 순서와 containment 단계를 먼저 적는다."
+  },
+  {
+    "id": "s61",
+    "cluster": "keyword_spam",
+    "text": "보안 사고 분석 세미나 무료신청, 침해대응 비법 공개, 지금 등록"
+  },
+  {
+    "id": "s62",
+    "cluster": "security_investigation",
+    "text": "침해사고 회고에는 탐지 시각, 차단 시각, 복구 완료 시각이 모두 들어간다."
+  },
+  {
+    "id": "s63",
+    "cluster": "enterprise_general",
+    "text": "문서 version 업데이트 이력과 owner 변경 내역을 함께 남겨야 추적이 쉽다."
+  },
+  {
+    "id": "s64",
+    "cluster": "enterprise_general",
+    "text": "Atlas 운영 정책 v2는 인증 시스템 교체 일정과 승인자를 같이 기록한다."
+  }
+]
