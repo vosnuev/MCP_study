@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![Status](https://img.shields.io/badge/status-active-2ea44f)
-![Current Week](https://img.shields.io/badge/week-3-blue)
+![Current Week](https://img.shields.io/badge/week-4-blue)
 ![Labs](https://img.shields.io/badge/labs-jupyter%20%2B%20uv-6f42c1)
 
 SKN 28기 AI Agent 스터디를 위한 공개 자료 저장소입니다.
@@ -14,7 +14,7 @@ SKN 28기 AI Agent 스터디를 위한 공개 자료 저장소입니다.
 - 참고 링크, 영상, 레퍼런스 큐레이션
 - Jupyter 기반 실습 노트북과 최소 실행 환경
 
-현재는 `week2`, `week3` 자료가 정리되어 있으며, 이후 주차 자료도 같은 구조로 확장할 예정입니다.
+현재는 `week2`, `week3`, `week4` 자료가 정리되어 있으며, 이후 주차 자료도 같은 구조로 확장할 예정입니다.
 
 ## Repository Layout
 
@@ -44,6 +44,18 @@ SKN 28기 AI Agent 스터디를 위한 공개 자료 저장소입니다.
         ├── pyproject.toml
         ├── lab_utils.py
         ├── uv.lock
+        └── notebooks
+└── week4
+    ├── The_Context_Blueprint.pptx
+    ├── chapter_notes
+    ├── slide_generation
+    ├── week4_rag_memory_weekly_overview_notion.md
+    └── labs
+        ├── README.md
+        ├── pyproject.toml
+        ├── lab_utils.py
+        ├── uv.lock
+        ├── data
         └── notebooks
 ```
 
@@ -128,6 +140,49 @@ Week 3의 챕터 노트는 아래 흐름으로 구성되어 있습니다.
 
 자세한 실행 방법은 [`week3/labs/README.md`](./week3/labs/README.md)를 참고하면 됩니다.
 
+### Week 4
+
+주제: `RAG / Agentic RAG / GraphRAG / Memory as Context Reinjection`
+
+포함 자료:
+
+- [`week4/week4_rag_memory_weekly_overview_notion.md`](./week4/week4_rag_memory_weekly_overview_notion.md)
+  week4 전체를 한 번에 훑는 메인 안내 문서입니다. 왜 retrieval이 필요해졌는지, memory를 어떤 관점에서 봐야 하는지, GraphRAG가 어디에 들어오는지를 한 흐름으로 정리했습니다.
+- [`week4/chapter_notes`](./week4/chapter_notes)
+  prerequisite, overview, chapter 1~8, appendix까지 학생용 읽기 자료로 정리한 메인 노트입니다.
+- [`week4/slide_generation`](./week4/slide_generation)
+  week4 슬라이드 설계안, notion용 재구성 문서, slide blueprint를 모아 둔 디렉토리입니다.
+- [`week4/The_Context_Blueprint.pptx`](./week4/The_Context_Blueprint.pptx)
+  week4 발표/강의용 프레젠테이션 파일입니다.
+- [`week4/labs`](./week4/labs)
+  representation 비교, vanilla RAG, agentic RAG, Neo4j GraphRAG를 직접 실행해 볼 수 있는 Jupyter 실습 프로젝트입니다.
+
+### Week 4 Chapters
+
+Week 4의 챕터 노트는 아래 흐름으로 구성되어 있습니다.
+
+1. retrieval이 왜 필요해졌는가
+2. vanilla RAG baseline
+3. long context와 RAG failure
+4. agentic RAG로의 진화
+5. Microsoft GraphRAG
+6. Neo4j GraphRAG와 Text2Cypher
+7. database/graph/vector 관점에서 보는 retrieval
+8. memory layer와 write policy
+
+자세한 목차는 [`week4/chapter_notes/README.md`](./week4/chapter_notes/README.md)를 참고하면 됩니다.
+
+### Week 4 Labs
+
+실습 노트북은 아래 네 축으로 구성되어 있습니다.
+
+1. `representation이 바뀌면 retrieval 결과가 어떻게 달라지는가`
+2. `real report를 chunking해서 vanilla RAG를 만들면 어떤 한계가 보이는가`
+3. `one-shot retrieval과 agentic retrieval loop는 무엇이 다른가`
+4. `relation-heavy question에서 graph traversal이 왜 유리한가`
+
+자세한 실행 방법은 [`week4/labs/README.md`](./week4/labs/README.md)를 참고하면 됩니다.
+
 ## Quick Start
 
 ```bash
@@ -142,6 +197,14 @@ Week 3 실습을 실행하려면 아래를 사용하면 됩니다.
 uv sync --project week3/labs
 cp week3/labs/.env.example week3/labs/.env
 uv run --project week3/labs jupyter lab
+```
+
+Week 4 실습을 실행하려면 아래를 사용하면 됩니다.
+
+```bash
+uv sync --project week4/labs
+cp week4/labs/.env.example week4/labs/.env
+uv run --project week4/labs jupyter lab
 ```
 
 기본 실행 기준은 각 주차의 `labs/notebooks/` 아래 노트북을 순서대로 보는 방식입니다.
