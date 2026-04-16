@@ -9,6 +9,10 @@ export type ContentFrontmatter = {
   tags?: string[] | string
   role?: string
   updatedAt?: string
+  avatarUrl?: string
+  github?: string
+  linkedin?: string
+  twitter?: string
 }
 
 export type ContentDocument = {

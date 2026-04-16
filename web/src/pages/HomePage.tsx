@@ -46,6 +46,44 @@ function ContentList({ collection, documents }: { collection: ContentCollection;
   )
 }
 
+function TeamGrid({ members }: { members: ContentDocument[] }) {
+  return (
+    <section className="team-section">
+      <span className="section-label">Our Team</span>
+      <h2 className="team-section-title">Meet the Experts</h2>
+      <div className="team-grid">
+        {members.map((member) => (
+          <Link key={member.slug} to={member.route} className="team-card">
+            <div className="team-card__avatar">
+              {member.frontmatter.avatarUrl ? (
+                <img src={member.frontmatter.avatarUrl} alt={member.title} />
+              ) : (
+                <span>{member.title[0]}</span>
+              )}
+            </div>
+            <div className="team-card__content">
+              <h3 className="team-card__name">{member.title}</h3>
+              <span className="team-card__role">{member.frontmatter.role || "Member"}</span>
+              <p className="team-card__summary">{member.summary}</p>
+              <div className="team-card__social">
+                {member.frontmatter.github && (
+                  <span className="social-icon">GH</span>
+                )}
+                {member.frontmatter.linkedin && (
+                  <span className="social-icon">LI</span>
+                )}
+                {member.frontmatter.twitter && (
+                  <span className="social-icon">TW</span>
+                )}
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function HomePage() {
   const notes = getDocumentsByCollection("notes")
   const members = getDocumentsByCollection("members")
@@ -92,11 +130,14 @@ export function HomePage() {
         </aside>
       </section>
 
-      <section className="section-grid">
-        <ContentList collection="notes" documents={notes} />
-        <ContentList collection="members" documents={members} />
-        <ContentList collection="templates" documents={templates} />
-      </section>
+      <div className="homepage-sections">
+        <section className="main-content-grid">
+          <ContentList collection="notes" documents={notes} />
+          <ContentList collection="templates" documents={templates} />
+        </section>
+        
+        <TeamGrid members={members} />
+      </div>
     </>
   )
 }
