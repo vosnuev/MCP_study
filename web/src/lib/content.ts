@@ -76,6 +76,7 @@ function parseSourcePath(sourcePath: string) {
 }
 
 function coerceFrontmatter(data: Record<string, unknown>): ContentFrontmatter {
+  const lang = data.lang === "ko" || data.lang === "en" ? data.lang : undefined
   return {
     title: typeof data.title === "string" ? data.title : undefined,
     summary: typeof data.summary === "string" ? data.summary : undefined,
@@ -88,6 +89,11 @@ function coerceFrontmatter(data: Record<string, unknown>): ContentFrontmatter {
         : undefined,
     role: typeof data.role === "string" ? data.role : undefined,
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : undefined,
+    avatarUrl: typeof data.avatarUrl === "string" ? data.avatarUrl : undefined,
+    github: typeof data.github === "string" ? data.github : undefined,
+    linkedin: typeof data.linkedin === "string" ? data.linkedin : undefined,
+    twitter: typeof data.twitter === "string" ? data.twitter : undefined,
+    lang,
   }
 }
 
@@ -188,6 +194,18 @@ export function buildContentIndex(
       const parsed = parseFrontmatter(raw)
       const frontmatter = coerceFrontmatter(parsed.data)
 
+      // Infer lang from path if missing (e.g. src/content/notes/en/file.md)
+      if (!frontmatter.lang) {
+        const pathSegments = normalizeSegments(sourcePath)
+        if (pathSegments.includes("ko")) {
+          frontmatter.lang = "ko"
+        } else if (pathSegments.includes("en")) {
+          frontmatter.lang = "en"
+        } else {
+          frontmatter.lang = "ko" // Default to ko
+        }
+      }
+
       const document: ContentDocument = {
         collection,
         slug,
@@ -220,13 +238,24 @@ export function buildContentIndex(
 
 export const documents = buildContentIndex(markdownModules, assetModules)
 
-export function getDocumentsByCollection(collection: ContentCollection) {
-  return documents.filter((document) => document.collection === collection)
+export function getDocumentsByCollection(collection: ContentCollection, lang?: "ko" | "en") {
+  return documents.filter((document) => {
+    if (document.collection !== collection) {
+      return false
+    }
+
+    if (lang && document.frontmatter.lang !== lang) {
+      return false
+    }
+
+    return true
+  })
 }
 
 export function getDocument(collection: ContentCollection, slug: string) {
   return documents.find((document) => document.collection === collection && document.slug === slug)
 }
+
 
 export function isContentCollection(value?: string): value is ContentCollection {
   return Boolean(value && isCollection(value))

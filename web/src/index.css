@@ -25,6 +25,24 @@
   font-weight: 400;
   color: var(--text-body);
   background: var(--bg);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #020617;
+  --bg-elevated: #0f172a;
+  --bg-muted: #1e293b;
+  --line: #334155;
+  --text-main: #f8fafc;
+  --text-body: #cbd5e1;
+  --text-soft: #94a3b8;
+  --accent: #f8fafc;
+  --accent-strong: #ffffff;
+  --accent-soft: #1e293b;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
 }
 
 * {
@@ -42,6 +60,8 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: var(--bg);
+  color: var(--text-body);
 }
 
 a {

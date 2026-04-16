@@ -13,6 +13,7 @@ export type ContentFrontmatter = {
   github?: string
   linkedin?: string
   twitter?: string
+  lang?: "ko" | "en"
 }
 
 export type ContentDocument = {
