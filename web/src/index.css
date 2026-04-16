@@ -1,45 +1,88 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap");
+@import "tailwindcss";
 
-:root {
-  color-scheme: light;
-  --bg: #ffffff;
-  --bg-elevated: #ffffff;
-  --bg-muted: #f8fafc;
-  --line: #e2e8f0;
-  --text-main: #0f172a;
-  --text-body: #334155;
-  --text-soft: #64748b;
-  --accent: #0f172a;
-  --accent-strong: #000000;
-  --accent-soft: #f1f5f9;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+@theme {
+  --font-heading: "Outfit", sans-serif;
+  --font-body: "Inter", sans-serif;
+  
   --radius-xl: 32px;
   --radius-lg: 24px;
   --radius-md: 16px;
   --radius-sm: 8px;
+
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+
+@keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+  }
+}
+
+:root {
+  color-scheme: light;
+  /* Dribbble-inspired light mode */
+  --background: #ffffff;
+  --foreground: #0d0c22;
   
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  --bg-elevated: #ffffff;
+  --bg-muted: #f3f3f4;
+  --line: #e7e7e9;
+  
+  --text-main: #0d0c22;
+  --text-body: #3d3d4e;
+  --text-soft: #6e6d7a;
+  
+  --accent: #0d0c22;
+  --accent-strong: #ea4c89; /* Dribbble Pink */
+  --accent-soft: #fceef3;
+  
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  --topbar-bg: 255, 255, 255;
+  
+  font-family: var(--font-body);
   line-height: 1.6;
   font-weight: 400;
-  color: var(--text-body);
-  background: var(--bg);
+  background: var(--background);
+  color: var(--foreground);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #020617;
+  /* Gsnap-inspired dark mode */
+  --background: #020617;
+  --foreground: #f8fafc;
+  
   --bg-elevated: #0f172a;
   --bg-muted: #1e293b;
   --line: #334155;
+  
   --text-main: #f8fafc;
   --text-body: #cbd5e1;
   --text-soft: #94a3b8;
-  --accent: #f8fafc;
-  --accent-strong: #ffffff;
-  --accent-soft: #1e293b;
+  
+  --accent: #38bdf8; /* Gsnap Blue */
+  --accent-strong: #818cf8; /* Gsnap Indigo */
+  --accent-soft: rgba(56, 189, 248, 0.1);
+  
+  --topbar-bg: 2, 6, 23;
+  
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
@@ -60,8 +103,8 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: var(--bg);
-  color: var(--text-body);
+  background: var(--background);
+  color: var(--foreground);
 }
 
 a {
@@ -79,4 +122,10 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+/* Utilities for Marquee component */
+.marquee-container {
+  --duration: 40s;
+  --gap: 1rem;
 }
