@@ -1,103 +1,102 @@
 import { Link } from "react-router-dom"
 import { getDocumentsByCollection } from "../lib/content"
-import type { ContentCollection, ContentDocument } from "../types/content"
+import type { ContentDocument } from "../types/content"
 import { useLanguage } from "../contexts/LanguageContext"
 
 const translations = {
   ko: {
     hero: {
-      label: "AI 에이전트 스터디 포털",
-      title: "AI 에이전트의 미래를 설계하다",
-      desc: "협력적인 스터디 공간에 오신 것을 환영합니다. 핵심 기초부터 고급 에이전트 RAG까지, 모든 과정을 Markdown 기반 워크플로우로 기록합니다.",
-      ctaPrimary: "스터디 노트 탐색",
-      ctaSecondary: "팀원 소개",
+      label: "SKN 28 AI 에이전트 스터디",
+      title: "AI 에이전트의 핵심을 파고들다",
+      desc: "우리는 차세대 AI 엔지니어를 꿈꾸는 대학생들입니다. 기초 아키텍처부터 실전 Agentic RAG까지, 8주간의 치열한 학습 기록을 포트폴리오로 담았습니다.",
+      ctaPrimary: "학습 결과물 보기",
+      ctaSecondary: "인재 풀 탐색",
     },
-    aside: [
-      { chip: "Markdown 우선", desc: "모든 페이지는 단순한 Markdown 파일입니다. 데이터베이스 없이 Git과 콘텐츠만으로 운영됩니다." },
-      { chip: "에이전트 통찰", desc: "AI 시스템의 구조적 엔지니어링, MCP, 고급 컨텍스트 전략에 집중합니다." },
-      { chip: "열린 협업", desc: "Pull Request만으로 누구나 기여할 수 있습니다. 엔지니어를 위해 엔지니어가 만들었습니다." },
-    ],
-    collections: {
-      notes: { label: "스터디 노트", desc: "AI 에이전트 및 시스템 아키텍처 심층 분석" },
-      members: { label: "멤버", desc: "에이전트의 미래를 탐구하는 전문가들" },
-      templates: { label: "템플릿", desc: "지식 공유를 위한 표준화된 청사진" },
+    sections: {
+      research: "주간 연구 기록",
+      team: "준비된 인재들",
+      blueprints: "엔지니어링 청사진",
     },
-    teamTitle: "전문가 그룹",
+    featuredLabel: "최신 주요 연구",
+    readMore: "학습 내용 자세히 보기",
   },
   en: {
     hero: {
-      label: "AI Agent Study Portal",
-      title: "Architecting the Future of AI Agents",
-      desc: "Welcome to our collaborative study space. We document our journey from core foundations to advanced agentic RAG and beyond, all powered by a simple Markdown-first workflow.",
-      ctaPrimary: "Explore Study Notes",
-      ctaSecondary: "Meet the Team",
+      label: "SKN 28 AI Agent Study",
+      title: "Deep Dive into the AI Agent Stack",
+      desc: "We are a collective of aspiring AI engineers. From core architecture to production-grade Agentic RAG, this portal documents our 8-week journey of technical growth.",
+      ctaPrimary: "Explore Learnings",
+      ctaSecondary: "Meet the Talent",
     },
-    aside: [
-      { chip: "Markdown-First", desc: "Every page is a simple Markdown file. No database, no complex CMS. Just Git and content." },
-      { chip: "Agentic Insights", desc: "Focused on structural engineering for AI systems, MCP, and advanced context strategies." },
-      { chip: "Open Collaboration", desc: "Contribution is as easy as a Pull Request. Built for engineers, by engineers." },
-    ],
-    collections: {
-      notes: { label: "Study Notes", desc: "Deep dives into AI agents and system architecture." },
-      members: { label: "Members", desc: "Meet the experts exploring the future of agents." },
-      templates: { label: "Templates", desc: "Standardized blueprints for knowledge sharing." },
+    sections: {
+      research: "Weekly Research",
+      team: "Available Talent",
+      blueprints: "Engineering Blueprints",
     },
-    teamTitle: "Meet the Experts",
+    featuredLabel: "Featured Research",
+    readMore: "Read Case Study",
   },
 }
 
-function ContentList({ collection, documents, language }: { collection: ContentCollection; documents: ContentDocument[]; language: "ko" | "en" }) {
-  const copy = translations[language].collections[collection]
-
+function FeaturedCard({ note, language }: { note: ContentDocument; language: "ko" | "en" }) {
+  const t = translations[language]
   return (
-    <section className="list-card">
-      <span className="section-label">{copy.label}</span>
-      <h2>{copy.desc}</h2>
-      <div className="list">
-        {documents.map((document) => (
-          <Link className="list-item" key={document.route} to={document.route}>
-            <div className="list-item__meta">
-              {document.frontmatter.week ? <span>Week {document.frontmatter.week}</span> : null}
-              {document.frontmatter.author ? <span>by {document.frontmatter.author}</span> : null}
-            </div>
-            <span className="list-item__title">{document.title}</span>
-            <p className="list-item__summary">{document.summary}</p>
-          </Link>
-        ))}
+    <Link to={note.route} className="featured-card">
+      <span className="featured-card__meta">{t.featuredLabel} • Week {note.frontmatter.week}</span>
+      <h3>{note.title}</h3>
+      <p>{note.summary}</p>
+      <div style={{ marginTop: 'auto', paddingTop: '32px' }}>
+        <span className="section-label" style={{ marginBottom: 0, color: 'var(--accent)' }}>{t.readMore} →</span>
       </div>
-    </section>
+    </Link>
+  )
+}
+
+function ResearchGrid({ notes }: { notes: ContentDocument[] }) {
+  return (
+    <div className="research-grid">
+      {notes.map((note) => (
+        <Link key={note.slug} to={note.route} className="research-item">
+          <div className="research-item__meta">Week {note.frontmatter.week} • by {note.frontmatter.author}</div>
+          <h3 className="research-item__title">{note.title}</h3>
+          <p className="research-item__summary">{note.summary}</p>
+        </Link>
+      ))}
+    </div>
   )
 }
 
 function TeamGrid({ members, language }: { members: ContentDocument[]; language: "ko" | "en" }) {
   return (
-    <section className="team-section">
-      <span className="section-label">{language === "ko" ? "팀" : "Our Team"}</span>
-      <h2 className="team-section-title">{translations[language].teamTitle}</h2>
-      <div className="team-grid">
-        {members.map((member) => (
-          <Link key={member.slug} to={member.route} className="team-card">
-            <div className="team-card__avatar">
-              {member.frontmatter.avatarUrl ? (
-                <img src={member.frontmatter.avatarUrl} alt={member.title} />
-              ) : (
-                <span>{member.title[0]}</span>
-              )}
-            </div>
-            <div className="team-card__content">
-              <h3 className="team-card__name">{member.title}</h3>
-              <span className="team-card__role">{member.frontmatter.role || (language === "ko" ? "멤버" : "Member")}</span>
-              <p className="team-card__summary">{member.summary}</p>
-              <div className="team-card__social">
-                {member.frontmatter.github && <span className="social-icon">GH</span>}
-                {member.frontmatter.linkedin && <span className="social-icon">LI</span>}
-                {member.frontmatter.twitter && <span className="social-icon">TW</span>}
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <div className="team-grid">
+      {members.map((member) => (
+        <Link key={member.slug} to={member.route} className="team-card">
+          <div className="team-card__avatar">
+            {member.frontmatter.avatarUrl ? (
+              <img src={member.frontmatter.avatarUrl} alt={member.title} />
+            ) : (
+              <span>{member.title[0]}</span>
+            )}
+          </div>
+          <h3 className="team-card__name">{member.title}</h3>
+          <span className="team-card__role">{member.frontmatter.role || (language === "ko" ? "신입 엔지니어" : "Aspiring Engineer")}</span>
+          <p className="team-card__summary">{member.summary}</p>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+function BlueprintsList({ templates }: { templates: ContentDocument[] }) {
+  return (
+    <div className="blueprints-list">
+      {templates.map((template) => (
+        <Link key={template.slug} to={template.route} className="blueprint-item">
+          <span className="blueprint-title">{template.title}</span>
+          <span className="section-label" style={{ marginBottom: 0 }}>View Blueprint →</span>
+        </Link>
+      ))}
+    </div>
   )
 }
 
@@ -108,6 +107,8 @@ export function HomePage() {
   const templates = getDocumentsByCollection("templates", language)
   
   const t = translations[language]
+  const featuredNote = notes[0]
+  const remainingNotes = notes.slice(1)
 
   return (
     <>
@@ -117,7 +118,7 @@ export function HomePage() {
           <h1>{t.hero.title}</h1>
           <p>{t.hero.desc}</p>
           <div className="hero-actions">
-            <Link className="button-link button-link--primary" to={notes[0]?.route ?? "/"}>
+            <Link className="button-link button-link--primary" to={featuredNote?.route ?? "/"}>
               {t.hero.ctaPrimary}
             </Link>
             <Link className="button-link button-link--secondary" to="/members/iwonbin">
@@ -126,23 +127,26 @@ export function HomePage() {
           </div>
         </div>
 
-        <aside className="hero-aside">
-          {t.aside.map((item, i) => (
-            <div key={i} className="info-card">
-              <span className="template-chip">{item.chip}</span>
-              <p>{item.desc}</p>
-            </div>
-          ))}
-        </aside>
+        <div className="hero-visual">
+          {featuredNote && <FeaturedCard note={featuredNote} language={language} />}
+        </div>
       </section>
 
       <div className="homepage-sections">
-        <section className="main-content-grid">
-          <ContentList collection="notes" documents={notes} language={language} />
-          <ContentList collection="templates" documents={templates} language={language} />
+        <section id="research">
+          <h2 className="section-title-large">{t.sections.research}</h2>
+          <ResearchGrid notes={remainingNotes} />
         </section>
         
-        <TeamGrid members={members} language={language} />
+        <section id="team">
+          <h2 className="section-title-large">{t.sections.team}</h2>
+          <TeamGrid members={members} language={language} />
+        </section>
+
+        <section id="blueprints">
+          <h2 className="section-title-large">{t.sections.blueprints}</h2>
+          <BlueprintsList templates={templates} />
+        </section>
       </div>
     </>
   )
