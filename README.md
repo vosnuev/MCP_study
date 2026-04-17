@@ -22,6 +22,21 @@ SKN 28기 AI Agent 스터디를 위한 공개 자료 저장소입니다.
 .
 ├── README.md
 ├── LICENSE
+├── glossary
+│   ├── README.md
+│   ├── _templates
+│   ├── week2
+│   │   ├── level0.md
+│   │   ├── level1.md
+│   │   └── level2.md
+│   ├── week3
+│   │   ├── level0.md
+│   │   ├── level1.md
+│   │   └── level2.md
+│   └── week4
+│       ├── level0.md
+│       ├── level1.md
+│       └── level2.md
 ├── week2
 │   ├── AI_Agent_Structural_Engineering.pptx
 │   ├── ai_agent_mcps_reference.md
@@ -33,18 +48,18 @@ SKN 28기 AI Agent 스터디를 위한 공개 자료 저장소입니다.
 │       ├── lab_utils.py
 │       ├── uv.lock
 │       └── notebooks
-└── week3
-    ├── Prompt_System_Architecture.pptx
-    ├── chapter_notes
-    ├── slide_generation
-    ├── reference_pdf
-    ├── week3_notion_study_note.md
-    └── labs
-        ├── README.md
-        ├── pyproject.toml
-        ├── lab_utils.py
-        ├── uv.lock
-        └── notebooks
+├── week3
+│   ├── Prompt_System_Architecture.pptx
+│   ├── chapter_notes
+│   ├── slide_generation
+│   ├── reference_pdf
+│   ├── week3_notion_study_note.md
+│   └── labs
+│       ├── README.md
+│       ├── pyproject.toml
+│       ├── lab_utils.py
+│       ├── uv.lock
+│       └── notebooks
 └── week4
     ├── The_Context_Blueprint.pptx
     ├── chapter_notes
@@ -68,6 +83,16 @@ SKN 28기 AI Agent 스터디를 위한 공개 자료 저장소입니다.
 - memory / context replay의 의미
 - MCP의 discovery, schema, execution 구조
 - skill, config, trust boundary, approval layer
+
+## Glossary
+
+이 저장소의 단어장은 이제 `주차별 -> 단계별` 구조로 관리합니다.
+
+- 상위 안내: [`glossary/README.md`](./glossary/README.md)
+- 주차별 파일: [`week2`](./glossary/week2/level0.md), [`week3`](./glossary/week3/level0.md), [`week4`](./glossary/week4/level0.md)
+- 공통 템플릿: [`week_glossary_template.md`](./glossary/_templates/week_glossary_template.md), [`level_glossary_template.md`](./glossary/_templates/level_glossary_template.md), [`term_entry_template.md`](./glossary/_templates/term_entry_template.md)
+
+읽는 기본 순서는 `glossary/README.md -> weekN/level0.md -> weekN/level1.md -> weekN/level2.md`입니다.
 
 ## Current Content
 
