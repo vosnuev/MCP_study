@@ -1,0 +1,16 @@
+[project]
+name = "study-mcp-server-template"
+version = "0.1.0"
+description = "Week 5 assignment template for a local stdio MCP server"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.27.0",
+]
+
+[project.scripts]
+study-mcp-server = "study_mcp_server.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

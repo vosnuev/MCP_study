@@ -20,7 +20,11 @@ glossary
 │   ├── level0.md
 │   ├── level1.md
 │   └── level2.md
-└── week4
+├── week4
+│   ├── level0.md
+│   ├── level1.md
+│   └── level2.md
+└── week5
     ├── level0.md
     ├── level1.md
     └── level2.md
@@ -70,9 +74,13 @@ glossary
 - Week 4
   retrieval, RAG, GraphRAG, memory layer를 보는 주차
   [level0](./week4/level0.md) / [level1](./week4/level1.md) / [level2](./week4/level2.md)
+- Week 5
+  다음 주차 주제가 정해지면 같은 구조로 이어서 정리하는 자리
+  [level0](./week5/level0.md) / [level1](./week5/level1.md) / [level2](./week5/level2.md)
 
 ## 메모
 
 - `week2`, `week3`는 기존 통합 glossary를 주차별로 다시 나눈 버전이다.
 - `week4`는 이번 리팩토링에서 처음 추가한 초안이다.
-- 이후 `week5` 이상도 같은 flat 구조를 그대로 따르면 된다.
+- `week5`는 같은 구조로 먼저 스캐폴드를 만들어 둔 상태다.
+- 이후 `week6` 이상도 같은 flat 구조를 그대로 따르면 된다.
