@@ -1,0 +1,19 @@
+[project]
+name = "week5-mcp-assignment"
+version = "0.1.0"
+description = "Week 5 student workspace for a local stdio MCP server"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.27.0",
+]
+
+[project.scripts]
+week5-mcp-server = "week5_mcp_assignment.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/week5_mcp_assignment"]
