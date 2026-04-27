@@ -1,0 +1,28 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="40" fill="#F8F3EC"/>
+  <rect x="80" y="110" width="240" height="120" rx="24" fill="#FFFDF9" stroke="#A15A3F" stroke-width="3"/>
+  <rect x="480" y="110" width="240" height="120" rx="24" fill="#FFFDF9" stroke="#A15A3F" stroke-width="3"/>
+  <rect x="880" y="110" width="240" height="120" rx="24" fill="#FFFDF9" stroke="#A15A3F" stroke-width="3"/>
+  <rect x="280" y="430" width="280" height="120" rx="24" fill="#FFFDF9" stroke="#3A756E" stroke-width="3"/>
+  <rect x="680" y="430" width="280" height="120" rx="24" fill="#FFFDF9" stroke="#3A756E" stroke-width="3"/>
+  <path d="M320 170H480" stroke="#A15A3F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M720 170H880" stroke="#A15A3F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1000 230V350H820V430" stroke="#3A756E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M420 430V350H200V230" stroke="#3A756E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M560 490H680" stroke="#3A756E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M470 310L420 356L370 310" stroke="#3A756E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M850 310L900 356L950 310" stroke="#3A756E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M430 170L410 154L430 138" stroke="#A15A3F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M830 170L850 154L830 138" stroke="#A15A3F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M640 490L620 474L640 458" stroke="#3A756E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="158" text-anchor="middle" fill="#2A1B14" font-family="Arial, sans-serif" font-size="28" font-weight="700">Markdown Note</text>
+  <text x="200" y="195" text-anchor="middle" fill="#6A5245" font-family="Arial, sans-serif" font-size="20">frontmatter + body</text>
+  <text x="600" y="158" text-anchor="middle" fill="#2A1B14" font-family="Arial, sans-serif" font-size="28" font-weight="700">Content Indexer</text>
+  <text x="600" y="195" text-anchor="middle" fill="#6A5245" font-family="Arial, sans-serif" font-size="20">slug, tags, summary</text>
+  <text x="1000" y="158" text-anchor="middle" fill="#2A1B14" font-family="Arial, sans-serif" font-size="28" font-weight="700">Renderer</text>
+  <text x="1000" y="195" text-anchor="middle" fill="#6A5245" font-family="Arial, sans-serif" font-size="20">React Markdown</text>
+  <text x="420" y="478" text-anchor="middle" fill="#173A36" font-family="Arial, sans-serif" font-size="28" font-weight="700">Member Profile</text>
+  <text x="420" y="515" text-anchor="middle" fill="#49625E" font-family="Arial, sans-serif" font-size="20">author context</text>
+  <text x="820" y="478" text-anchor="middle" fill="#173A36" font-family="Arial, sans-serif" font-size="28" font-weight="700">Pages Build</text>
+  <text x="820" y="515" text-anchor="middle" fill="#49625E" font-family="Arial, sans-serif" font-size="20">static deploy</text>
+</svg>
