@@ -5,5 +5,15 @@
 __pycache__/
 .ipynb_checkpoints/
 .idea/
+.vscode/
 
 research/
+
+# Week 5 reference codebases
+week5/reference/*
+!week5/reference/README.md
+!week5/reference/TASK.md
+!week5/reference/frameworks_reports/
+!week5/reference/frameworks_reports/**
+!week5/reference/agents_reports/
+!week5/reference/agents_reports/**
