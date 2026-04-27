@@ -1,5 +1,8 @@
 # Week 5 Slide Blueprint
 
+> 상태: 구형 framing 초안
+> 최신 기준 문서: [week5_tool_using_agents_research_summary.md](./week5_tool_using_agents_research_summary.md)
+
 ## 주제
 
 **Context Engineering for Tool-Using Coding Agents**

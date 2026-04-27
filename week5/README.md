@@ -1,34 +1,47 @@
 # Week 5
 
-Week 5는 **tool-using coding agent를 context engineering 관점에서 다시 보는 회차**로 잡는 것이 맞습니다.
+현재 Week 5의 메인 기준 문서는 [week5_tool_using_agents_research_summary.md](./slide_generation/week5_tool_using_agents_research_summary.md) 입니다.
 
-이번 주는 3개 큰 파트와 1개 실습/과제로 나누는 편이 가장 자연스럽습니다.
+기존에 만들어 둔 일부 `context engineering` 중심 문서들은 지금 기준으로는 framing이 넓거나 오래된 초안에 가깝습니다.
+앞으로는 이 문서를 기준으로 Week 5 구조를 다시 맞추는 것이 맞습니다.
 
-## 권장 진행 순서
+## 현재 기준 프레이밍
 
-1. Week 2 recap + context engineering recap
-2. tool schema / parsing / execution / result reinjection이라는 runtime loop 정리
-3. Python agent framework 내부 구현 비교
-4. MCP client / server / lifecycle / capability deep dive
-5. coding agent CLI에서 MCP 등록, permission, config, tool exposure가 어떻게 이어지는지 보기
-6. framework 없이 tool runtime을 직접 만들어보는 lab
-7. Python MCP server를 직접 만들고 coding agent에 붙여보는 과제
+- broad context engineering 전체를 훑는 회차가 아니라,
+- **tool-using AI agents / tool calling internals / MCP attachment** 를 보는 회차로 잡습니다.
+- Week 2에서 다룬 `LLM does not execute` 구조를 프레임워크 / 제품 / 프로토콜 레벨로 확장합니다.
+- 최종 목적은 **직접 MCP server를 만들고 agent / coding agent에 붙여보는 것**입니다.
+
+## 우선 읽을 문서
+
+1. [week5_tool_using_agents_research_summary.md](./slide_generation/week5_tool_using_agents_research_summary.md)
+2. [reference/README.md](./reference/README.md)
+3. [labs/README.md](./labs/README.md)
+4. [assignment/README.md](./assignment/README.md)
+
+## 문서 상태
+
+- `canonical`
+  [week5_tool_using_agents_research_summary.md](./slide_generation/week5_tool_using_agents_research_summary.md)
+- `reference / working docs`
+  [reference/README.md](./reference/README.md), [labs/README.md](./labs/README.md)
+- `older framing / provisional`
+  [slide_generation/Raw.md](./slide_generation/Raw.md), [slide_generation/week5_context_engineering_slide_blueprint.md](./slide_generation/week5_context_engineering_slide_blueprint.md), [chapter_notes](./chapter_notes/README.md)
 
 ## 이번 주 구조
 
 - [chapter_notes](./chapter_notes/README.md)
-  본문형 학습 자료와 챕터 분해
+  예전 초안 기준 placeholder. summary 기준으로 재작성 필요
 - [slide_generation](./slide_generation/README.md)
-  슬라이드 설계안, raw 초안, 발표용 흐름
+  메인 research summary와 예전 초안들
 - [labs](./labs/README.md)
-  framework-free tool runtime lab + MCP server assignment scaffold
+  PRD 기반 lab 1~4 notebook scaffold
+- [assignment](./assignment/README.md)
+  Python stdio MCP server 과제와 template
 - [reference](./reference/README.md)
   OSS framework / coding agent codebase를 로컬에 받아서 뜯어보는 작업 공간
 
-## 핵심 판단
+## 메모
 
-- 이번 주의 1차 서사는 `prompting`이 아니라 `context engineering`입니다.
-- framework 파트는 사용법 소개보다 `schema generation -> parsing -> validation -> execution -> message reinjection`이 어디서 일어나는지 찾는 식으로 가야 합니다.
-- MCP 파트는 spec과 SDK를 바탕으로 `host / client / server` 경계를 분리해서 설명해야 합니다.
-- coding agent CLI 파트는 `config / instructions / permission / MCP registration / built-in tool + MCP tool merge`를 보는 쪽이 좋습니다.
-- lab은 framework 없이 직접 runtime loop를 구현하는 것이고, 과제는 Python stdio MCP server를 만드는 것으로 분리하는 편이 학습 효과가 큽니다.
+- 앞으로 chapter note나 slide용 파생 문서는 모두 summary 문서의 결정사항을 기준으로 갱신하는 편이 좋습니다.
+- `context engineering`이라는 말은 umbrella concept로만 두고, 메인 제목/서사는 `tool-using AI agents` 쪽으로 좁히는 것이 현재 의도와 맞습니다.

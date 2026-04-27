@@ -1,42 +1,40 @@
 # Week 5 Chapter Notes
 
-Week 5는 아래 순서로 가는 것이 가장 좋습니다.
+이 디렉토리는 Week 5의 실제 발표/스터디용 챕터 노트를 담습니다.
+
+기준 문서는 아래 두 개입니다.
+
+- canonical summary: [../slide_generation/week5_tool_using_agents_research_summary.md](../slide_generation/week5_tool_using_agents_research_summary.md)
+- PRD package: [../slide_generation/week5_prd/week5_README.md](../slide_generation/week5_prd/week5_README.md)
+
+이번 주의 메인 서사는 broad한 context engineering 전체론이 아니라 아래 4단계입니다.
+
+1. framework는 tool surface를 어떻게 제공하는가
+2. 내부 runtime loop에서는 어떤 일이 일어나는가
+3. MCP는 무엇이고 어떤 capability를 가지는가
+4. MCP는 실제 framework/product에 어떻게 붙는가
+
+## 파일 구성
+
+- [week5_01_chapter1_how_frameworks_provide_tools.md](./week5_01_chapter1_how_frameworks_provide_tools.md)
+- [week5_02_chapter2_common_pattern_and_tool_calling_internals.md](./week5_02_chapter2_common_pattern_and_tool_calling_internals.md)
+- [week5_02_2_human_in_the_loop_and_approval_patterns.md](./week5_02_2_human_in_the_loop_and_approval_patterns.md)
+- [week5_03_chapter3_mcp_protocol_server_client_capabilities.md](./week5_03_chapter3_mcp_protocol_server_client_capabilities.md)
+- [week5_04_chapter4_attaching_mcp_to_agents_and_products.md](./week5_04_chapter4_attaching_mcp_to_agents_and_products.md)
 
 ## 읽기 순서
 
-### 0. 전체 개요
-- 이번 주의 큰 질문, 3-part 구조, lab/과제 연결을 먼저 잡습니다.
-- 파일: [week5_overview_context_engineering_for_tool_using_agents.md](./week5_overview_context_engineering_for_tool_using_agents.md)
+1. 먼저 [../slide_generation/week5_prd/week5_00_research_targets_and_lists.md](../slide_generation/week5_prd/week5_00_research_targets_and_lists.md) 로 비교 대상을 확정합니다.
+2. 그다음 chapter 1에서 framework 겉면을 봅니다.
+3. chapter 2에서 runtime loop와 tool calling internals를 봅니다.
+4. chapter 2.2에서 human-in-the-loop / approval / permission gate를 별도로 봅니다.
+5. chapter 3에서 MCP 자체를 protocol/capability 기준으로 분리해서 봅니다.
+6. chapter 4에서 framework/product integration layer를 봅니다.
+7. 마지막으로 [../labs/README.md](../labs/README.md) 와 노트북으로 실습을 연결합니다.
 
-### Ch1. Week 2 recap + context engineering recap
-- LLM은 실행하지 않고, runtime이 실행한다는 구조를 다시 고정합니다.
-- Prompting보다 큰 문제로서 context engineering을 정의합니다.
-- 파일: [week5_ch01_week2_recap_and_context_engineering.md](./week5_ch01_week2_recap_and_context_engineering.md)
+## 작성 원칙
 
-### Ch2. Tool schema / parsing / execution runtime loop
-- schema, parsing, validation, dispatcher, result reinjection을 일반론으로 설명합니다.
-- framework를 보기 전에 공통 lifecycle을 잡습니다.
-- 파일: [week5_ch02_tool_schema_and_runtime_loop.md](./week5_ch02_tool_schema_and_runtime_loop.md)
-
-### Ch3. Python framework patterns
-- OpenAI Agents SDK, PydanticAI, LangGraph에서 위 lifecycle이 어디에 구현되는지 비교합니다.
-- 파일: [week5_ch03_framework_patterns_openai_agents_pydanticai_langgraph.md](./week5_ch03_framework_patterns_openai_agents_pydanticai_langgraph.md)
-
-### Ch4. MCP client / server lifecycle
-- host, client, server, external system의 경계를 잡고 initialize, capability negotiation, tools/list, tools/call을 설명합니다.
-- 파일: [week5_ch04_mcp_client_server_lifecycle_and_capabilities.md](./week5_ch04_mcp_client_server_lifecycle_and_capabilities.md)
-
-### Ch5. Coding agent CLI case studies
-- Codex, Claude Code, OpenCode, Goose, Cline 같은 툴에서 config, instructions, permission, MCP registration이 어디에 붙는지 봅니다.
-- 파일: [week5_ch05_coding_agent_cli_context_and_mcp_registration.md](./week5_ch05_coding_agent_cli_context_and_mcp_registration.md)
-
-## Appendix
-
-### Reference reading guide
-- 실제 OSS 코드베이스를 뜯어볼 때 어떤 질문으로 읽을지 정리합니다.
-- 파일: [week5_appendix_reference_repo_reading_guide.md](./week5_appendix_reference_repo_reading_guide.md)
-
-## 실습 연결
-
-- framework 없이 tool runtime을 직접 구현하는 lab은 [../labs/README.md](../labs/README.md)에서 다룹니다.
-- Python stdio MCP server를 직접 만들고 coding agent에 붙이는 과제도 [../labs/README.md](../labs/README.md)에 붙여서 관리합니다.
+- 이 노트는 slide outline보다 상세합니다.
+- 설명은 가능한 한 `tool surface -> runtime -> MCP -> product integration` 흐름으로 유지합니다.
+- 공식 문서를 요약하는 수준에 머물지 않고, 가능한 한 로컬에 clone된 코드베이스의 진입 파일까지 함께 적습니다.
+- 실제 OSS 코드는 [../reference/README.md](../reference/README.md) 기준으로 확인합니다.
